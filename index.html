@@ -746,7 +746,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 10：星穹音律 4K 音樂節奏小遊戲（光碟試聽輪播＋三種不同曲風） ==================== -->
+  <!-- ==================== 彈窗 10：星穹音律 4K 音樂節奏小遊戲 ==================== -->
   <div id="modal-rhythm" class="fixed inset-0 bg-[#1B1326] hidden flex-col z-50 select-none" style="padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);">
 
     <div id="rg-lobby-view" class="flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-[#231934] via-[#2D203E] to-[#1B1326] text-[#FEF2F1]">
@@ -756,7 +756,7 @@
         <div class="w-16"></div>
       </div>
 
-      <!-- 左右滑動光碟舞台（切換時即時播放該曲鋼琴試聽） -->
+      <!-- 左右滑動光碟舞台（切換時自動播放該首完整鋼琴樂曲試聽，且不會與房間BGM重疊） -->
       <div id="rg-disc-swipe-area" class="flex-1 flex flex-col items-center justify-center px-5 py-4 gap-3.5">
         <div class="flex items-center justify-center gap-3 sm:gap-5 w-full max-w-md">
           <button onclick="prevLobbySong()" class="w-10 h-10 rounded-full bg-[#FEF2F1]/15 border-2 border-[#FEF2F1]/40 text-white font-black text-base flex items-center justify-center active:scale-95">◀</button>
@@ -780,7 +780,7 @@
         <div class="w-full max-w-sm bg-[#241615]/88 border-2 border-[#BFA9A6]/50 rounded-2xl p-4 text-center space-y-2 shadow-xl">
           <div class="inline-block px-2.5 py-0.5 rounded-full bg-[#F7D275]/20 border border-[#F7D275]/50 text-[10px] font-bold text-[#F7D275]" id="rg-disc-genre">3/4 柔光圓舞曲</div>
           <div id="rg-disc-title" class="text-base font-black text-white tracking-wide">暮色星河圓舞曲</div>
-          <div id="rg-disc-sub" class="text-[11px] text-[#D8C2BF]">01:28 ・ 柔和入門</div>
+          <div id="rg-disc-sub" class="text-[11px] text-[#D8C2BF]">柔和華爾滋 ・ 完整鋼琴曲</div>
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
             <div>
               <div class="text-[10px] text-[#BFA9A6] font-bold">HIGH SCORE</div>
@@ -809,7 +809,7 @@
         <div class="flex items-center gap-3 text-right">
           <div>
             <div class="text-[10px] text-[#BFA9A6] font-bold">TIME</div>
-            <div id="rg-time-left" class="text-xs font-bold text-[#EBC8C4]">01:25</div>
+            <div id="rg-time-left" class="text-xs font-bold text-[#EBC8C4]">01:00</div>
           </div>
           <div>
             <div class="text-[10px] text-[#BFA9A6] font-bold">COMBO</div>
@@ -863,7 +863,7 @@
     /* ==========================================================================
        1. 2 倍超精細 2:1 等角點陣網格系統 (540×880 離屏畫布)
        ========================================================================== */
-    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v20';
+    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v21';
     const PIX_W = 540;
     const PIX_H = 880;
 
@@ -1423,7 +1423,6 @@
       }
     }
 
-    // 右牆雕花畫框（完全貼齊右牆平行四邊形斜率，不超界、完整填滿內框）
     function drawRightWallFrame() {
       const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
       const gxCenter = Math.max(8.1, Math.min(9.1, rf.gx));
@@ -1455,7 +1454,6 @@
           const iw = Math.max(1, w - pad * 2);
           const ih = Math.max(1, h - pad * 2);
           pCtx.save();
-          // 沿著右牆斜率 (1, 0.5) 變形並裁切在相框內緣
           pCtx.setTransform(1, 0.5, 0, 1, pTL.x + pad, pTL.y + pad + Math.round(pad * 0.5));
           pCtx.beginPath();
           pCtx.rect(0, 0, iw, ih);
@@ -1877,7 +1875,6 @@
       if (accCol) pxRect(cx - 6, cy - 10, 14, 2, accCol);
     }
 
-    // 縱向拉長型毛絨小熊娃娃椅後層：高挑熊頭、圓熊耳與長身靠背（不橫向拉寬）
     function drawPlushBearChairBack(gx, gy) {
       const p = gToPx(gx + 0.85, gy + 0.85, 0);
       const furDark = '#78482A';
@@ -1887,7 +1884,6 @@
 
       pxRect(p.x - 32, p.y - 3, 64, 7, 'rgba(36, 22, 21, 0.30)');
 
-      // 左右圓耳朵（位置提高）
       pxRect(p.x - 24, p.y - 96, 14, 16, PAL.outline);
       pxRect(p.x - 22, p.y - 94, 10, 12, furMid);
       pxRect(p.x - 20, p.y - 91, 6, 7, furDark);
@@ -1896,25 +1892,21 @@
       pxRect(p.x + 12, p.y - 94, 10, 12, furMid);
       pxRect(p.x + 14, p.y - 91, 6, 7, furDark);
 
-      // 縱向拉長的熊頭（寬 48，高 38）
       pxRect(p.x - 24, p.y - 84, 48, 38, PAL.outline);
       pxRect(p.x - 22, p.y - 82, 44, 34, furMid);
       pxRect(p.x - 20, p.y - 80, 12, 28, furLight);
       pxRect(p.x + 12, p.y - 80, 8, 30, furDark);
 
-      // 小熊眼睛與淺米色吻部
       pxRect(p.x - 11, p.y - 68, 3, 6, PAL.outline);
       pxRect(p.x + 8,  p.y - 68, 3, 6, PAL.outline);
       pxRect(p.x - 8,  p.y - 61, 16, 12, snout);
       pxRect(p.x - 2,  p.y - 60, 4, 4, PAL.outline);
 
-      // 縱向拉長的毛絨熊身體靠背
       pxRect(p.x - 26, p.y - 48, 52, 44, PAL.outline);
       pxRect(p.x - 24, p.y - 46, 48, 40, furMid);
       pxRect(p.x - 15, p.y - 40, 30, 30, snout);
     }
 
-    // 縱向拉長型毛絨小熊娃娃椅前層：雙臂環抱與貼地熊腳掌
     function drawPlushBearChairFront(gx, gy) {
       const p = gToPx(gx + 0.85, gy + 0.85, 0);
       const furDark = '#78482A';
@@ -2019,7 +2011,7 @@
     }
 
     /* ==========================================================================
-       5. 22×26 迷你日系 Q 版點陣小人渲染器
+       5. 22×26 迷你日系 Q 版點陣小人渲染器（坐姿上移 3 像素）
        ========================================================================== */
     function shadeHex(hex, amt) {
       let c = hex.replace('#', '');
@@ -2262,7 +2254,8 @@
       const pxSize = 3;
       const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 3 : (Math.floor(tick / 28) % 2) * 2;
       const startX = Math.round(cx - (W * pxSize) / 2);
-      const startY = Math.round(footY - (15 * pxSize) - bob + (isSitting ? 4 : 0));
+      // 坐下時再往上移 3 像素（從 +4 改為 +1）
+      const startY = Math.round(footY - (15 * pxSize) - bob + (isSitting ? 1 : 0));
 
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
@@ -2280,7 +2273,7 @@
         if (im) {
           const sc = av.customSitScale || 1.0;
           const bob = (Math.floor(tick / 32) % 2) * 2;
-          drawImageContain(ctx, im, cx, footY + 6 - bob, Math.round(80 * sc), Math.round(96 * sc));
+          drawImageContain(ctx, im, cx, footY + 3 - bob, Math.round(80 * sc), Math.round(96 * sc));
           return;
         }
       }
@@ -2290,7 +2283,7 @@
         if (im) {
           const sc = av.customSpriteScale || 1.0;
           const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 4 : (Math.floor(tick / 28) % 2) * 2;
-          drawImageContain(ctx, im, cx, footY - bob + (isSitting ? 6 : 0), Math.round(84 * sc), Math.round(108 * sc));
+          drawImageContain(ctx, im, cx, footY - bob + (isSitting ? 3 : 0), Math.round(84 * sc), Math.round(108 * sc));
           return;
         }
       }
@@ -2390,7 +2383,7 @@
         p(-1, -6, 2, 2, '#D9536F');
       } else if (key === 'lacebow') {
         p(-7, -4, 6, 8, PAL.outline); p(-6, -3, 5, 6, '#F29EB0');
-        p(1, -4, 6, 8, PAL.outline); p(1, -3, 5, 6, PAL.pureWhite);
+        p(1, -4, 6, 8, PAL.outline); p(1, -3, 5, 6, '#F29EB0');
         p(-6, 2, 5, 1, PAL.pureWhite); p(1, 2, 5, 1, PAL.pureWhite);
         p(-2, -3, 4, 6, '#6D4E4B');
       }
@@ -2407,7 +2400,7 @@
     }
 
     /* ==========================================================================
-       7. 三種截然不同曲風的柔和鋼琴 BGM（預設開啟，首次點擊畫面自動解鎖播放）
+       7. 完整多段落鋼琴樂曲庫（房間 BGM、光碟選曲試聽、音遊演奏三者完全同步不重疊）
        ========================================================================== */
     const roomAudio = {
       ctx: null,
@@ -2415,44 +2408,97 @@
       bgmVol: 0.55,
       bgmTimer: null,
       bgmStep: 0,
+      lobbyTimer: null,
+      lobbyStep: 0,
       wnEnabled: { rain: false, wind: false, fire: false, wave: false },
       wnVol: { rain: 0.45, wind: 0.40, fire: 0.45, wave: 0.45 },
       wnNodes: {}
     };
 
-    // 三首風格完全區隔：
-    // 0: 暮色星河 - 3/4 拍夢幻華爾滋圓舞曲（重拍低音＋兩拍輕柔三和弦）
-    // 1: 靜謐星夜 - A 小調抒情慢板八音盒分解和弦（深邃寧靜）
-    // 2: 晨光晴空 - 輕快活潑跳躍大調快板（明亮八分音符跳動）
-    const SKY_BGM_DATA = [
+    // 三首完整多段落（主歌A -> 展開B -> 副歌C -> 尾奏D）鋼琴曲，包含 lane 供音遊對應
+    const SKY_SONGS_FULL = [
       {
+        id: 0,
+        genre: '3/4 柔光圓舞曲',
+        name: '暮色星河圓舞曲',
+        sub: '柔和華爾滋 ・ 完整鋼琴曲',
         label: '目前天空：暮色星河・柔光圓舞曲',
-        stepMs: 400,
-        phrases: [
-          [130.81, 0,      392.00, 1.5], [0, 329.63, 493.88, 0.9], [0, 392.00, 523.25, 0.9],
-          [110.00, 0,      440.00, 1.5], [0, 261.63, 392.00, 0.9], [0, 329.63, 329.63, 0.9],
-          [87.31,  0,      349.23, 1.5], [0, 261.63, 440.00, 0.9], [0, 349.23, 523.25, 0.9],
-          [98.00,  0,      392.00, 1.6], [0, 293.66, 329.63, 0.9], [0, 293.66, 293.66, 1.0]
+        theme: 'twilight',
+        stepMs: 360,
+        // [bass, pad, lead, dur, lane, isDouble]
+        steps: [
+          // A段：溫柔起手
+          [130.81, 329.63, 392.00, 1.3, 0, false], [0, 392.00, 493.88, 0.9, 2, false], [0, 329.63, 523.25, 0.9, 3, false],
+          [110.00, 261.63, 440.00, 1.3, 1, false], [0, 329.63, 392.00, 0.9, 2, false], [0, 261.63, 329.63, 0.9, 0, false],
+          [87.31,  261.63, 349.23, 1.3, 1, false], [0, 349.23, 440.00, 0.9, 2, false], [0, 261.63, 523.25, 0.9, 3, false],
+          [98.00,  293.66, 493.88, 1.4, 2, false], [0, 392.00, 440.00, 0.9, 1, false], [0, 293.66, 392.00, 1.0, 0, false],
+          // B段：旋律上揚
+          [130.81, 329.63, 523.25, 1.3, 2, false], [0, 392.00, 587.33, 0.9, 3, false], [0, 329.63, 659.25, 0.9, 2, false],
+          [110.00, 261.63, 587.33, 1.3, 1, false], [0, 329.63, 523.25, 0.9, 2, false], [0, 261.63, 440.00, 0.9, 0, false],
+          [87.31,  261.63, 440.00, 1.3, 1, false], [0, 349.23, 523.25, 0.9, 3, false], [0, 261.63, 493.88, 0.9, 2, false],
+          [98.00,  293.66, 392.00, 1.5, 0, false], [0, 392.00, 329.63, 0.9, 1, false], [0, 293.66, 392.00, 1.0, 2, false],
+          // C段：高潮副歌
+          [130.81, 392.00, 783.99, 1.4, 3, false], [0, 493.88, 659.25, 0.9, 2, false], [0, 392.00, 587.33, 0.9, 1, false],
+          [110.00, 329.63, 659.25, 1.4, 2, false], [0, 440.00, 523.25, 0.9, 1, false], [0, 329.63, 493.88, 0.9, 0, false],
+          [87.31,  349.23, 523.25, 1.4, 1, false], [0, 440.00, 587.33, 0.9, 2, false], [0, 349.23, 659.25, 0.9, 3, false],
+          [98.00,  392.00, 587.33, 1.4, 2, false], [0, 493.88, 523.25, 0.9, 1, false], [0, 392.00, 493.88, 1.0, 0, false],
+          // D段：溫柔收尾與過門
+          [110.00, 261.63, 440.00, 1.3, 1, false], [0, 329.63, 523.25, 0.9, 2, false], [0, 261.63, 493.88, 0.9, 3, false],
+          [87.31,  261.63, 392.00, 1.3, 2, false], [0, 349.23, 349.23, 0.9, 1, false], [0, 261.63, 329.63, 0.9, 0, false],
+          [98.00,  293.66, 293.66, 1.4, 1, false], [0, 392.00, 329.63, 0.9, 2, false], [0, 293.66, 392.00, 1.0, 3, false],
+          [130.81, 329.63, 523.25, 1.8, 0, false], [0, 392.00, 392.00, 1.1, 2, false], [0, 329.63, 0,      1.1, 1, false]
         ]
       },
       {
+        id: 1,
+        genre: '深夜小調小夜曲',
+        name: '靜謐星夜流星曲',
+        sub: '深夜八音盒 ・ 雙押星芒曲',
         label: '目前天空：靜謐星夜・夢境小夜曲',
-        stepMs: 520,
-        phrases: [
-          [110.00, 220.00, 329.63, 1.9], [0, 261.63, 493.88, 1.5], [0, 329.63, 523.25, 1.6], [0, 261.63, 440.00, 1.7],
-          [87.31,  174.61, 349.23, 1.9], [0, 220.00, 440.00, 1.5], [0, 261.63, 493.88, 1.6], [0, 220.00, 329.63, 1.7],
-          [82.41,  164.81, 246.94, 1.9], [0, 246.94, 329.63, 1.5], [0, 329.63, 392.00, 1.6], [0, 246.94, 293.66, 1.7],
-          [110.00, 220.00, 261.63, 2.0], [0, 261.63, 246.94, 1.6], [0, 220.00, 220.00, 2.2], [0, 0, 0, 1.0]
+        theme: 'starry',
+        stepMs: 390,
+        steps: [
+          // A段：A小調深夜星光
+          [110.00, 220.00, 329.63, 1.5, 0, false], [0, 261.63, 493.88, 1.1, 2, false], [0, 329.63, 523.25, 1.1, 3, false], [0, 261.63, 440.00, 1.2, 1, false],
+          [87.31,  174.61, 349.23, 1.5, 1, false], [0, 220.00, 440.00, 1.1, 2, false], [0, 261.63, 493.88, 1.1, 3, true],  [0, 220.00, 329.63, 1.2, 0, false],
+          [82.41,  164.81, 293.66, 1.5, 0, false], [0, 246.94, 392.00, 1.1, 2, false], [0, 329.63, 440.00, 1.1, 3, false], [0, 246.94, 329.63, 1.2, 1, false],
+          [110.00, 220.00, 261.63, 1.6, 1, false], [0, 261.63, 293.66, 1.1, 2, false], [0, 329.63, 329.63, 1.3, 3, true],  [0, 261.63, 0,      1.1, 0, false],
+          // B段：流星劃過高音區
+          [110.00, 329.63, 659.25, 1.5, 3, false], [0, 440.00, 587.33, 1.1, 2, false], [0, 523.25, 523.25, 1.1, 1, true],  [0, 440.00, 493.88, 1.2, 0, false],
+          [87.31,  261.63, 523.25, 1.5, 2, false], [0, 349.23, 493.88, 1.1, 1, false], [0, 440.00, 440.00, 1.1, 3, false], [0, 349.23, 392.00, 1.2, 0, false],
+          [98.00,  293.66, 493.88, 1.5, 2, false], [0, 392.00, 587.33, 1.1, 3, true],  [0, 493.88, 659.25, 1.1, 1, false], [0, 392.00, 587.33, 1.2, 2, false],
+          [82.41,  246.94, 493.88, 1.6, 1, false], [0, 329.63, 440.00, 1.1, 0, false], [0, 392.00, 392.00, 1.3, 2, false], [0, 329.63, 329.63, 1.2, 3, false],
+          // C段：星河高潮雙押
+          [110.00, 329.63, 659.25, 1.5, 3, true],  [0, 440.00, 783.99, 1.1, 2, false], [0, 523.25, 659.25, 1.1, 1, false], [0, 440.00, 587.33, 1.2, 0, false],
+          [87.31,  261.63, 523.25, 1.5, 1, true],  [0, 349.23, 659.25, 1.1, 3, false], [0, 440.00, 523.25, 1.1, 2, false], [0, 349.23, 440.00, 1.2, 0, false],
+          [98.00,  293.66, 493.88, 1.5, 2, false], [0, 392.00, 587.33, 1.1, 3, true],  [0, 493.88, 493.88, 1.1, 1, false], [0, 392.00, 392.00, 1.2, 0, false],
+          [110.00, 220.00, 440.00, 1.8, 1, false], [0, 329.63, 329.63, 1.2, 2, false], [0, 261.63, 220.00, 1.5, 0, false], [0, 220.00, 0,      1.2, 3, false]
         ]
       },
       {
+        id: 2,
+        genre: '輕快跳躍大調快板',
+        name: '晨光晴空雲朵謠',
+        sub: '明亮輕快鋼琴 ・ 完整演奏曲',
         label: '目前天空：晨光晴空・輕快微風謠',
-        stepMs: 250,
-        phrases: [
-          [130.81, 261.63, 523.25, 0.8], [0, 392.00, 659.25, 0.7], [0, 329.63, 587.33, 0.7], [0, 392.00, 523.25, 0.8],
-          [98.00,  246.94, 493.88, 0.8], [0, 392.00, 587.33, 0.7], [0, 293.66, 659.25, 0.7], [0, 392.00, 783.99, 0.9],
-          [110.00, 261.63, 659.25, 0.8], [0, 440.00, 523.25, 0.7], [0, 329.63, 587.33, 0.7], [0, 440.00, 659.25, 0.8],
-          [87.31,  261.63, 587.33, 0.8], [0, 349.23, 523.25, 0.7], [130.81, 329.63, 523.25, 1.2], [0, 0, 0, 0.5]
+        theme: 'daylight',
+        stepMs: 260,
+        steps: [
+          // A段：輕快早晨主旋律
+          [130.81, 261.63, 523.25, 0.9, 0, false], [0, 392.00, 659.25, 0.8, 2, false], [0, 329.63, 587.33, 0.8, 1, false], [0, 392.00, 523.25, 0.9, 0, false],
+          [98.00,  246.94, 493.88, 0.9, 1, false], [0, 392.00, 587.33, 0.8, 2, false], [0, 293.66, 659.25, 0.8, 3, false], [0, 392.00, 783.99, 1.0, 2, false],
+          [110.00, 261.63, 659.25, 0.9, 2, false], [0, 440.00, 523.25, 0.8, 0, false], [0, 329.63, 587.33, 0.8, 1, false], [0, 440.00, 659.25, 0.9, 2, false],
+          [87.31,  261.63, 587.33, 0.9, 1, false], [0, 349.23, 523.25, 0.8, 0, false], [130.81, 329.63, 523.25, 1.1, 3, false], [0, 392.00, 0,      0.6, 1, false],
+          // B段：陽光雲朵跳躍
+          [87.31,  261.63, 698.46, 0.9, 2, false], [0, 349.23, 659.25, 0.8, 1, false], [0, 440.00, 587.33, 0.8, 0, false], [0, 349.23, 659.25, 0.9, 1, false],
+          [130.81, 329.63, 783.99, 0.9, 3, false], [0, 392.00, 659.25, 0.8, 2, false], [0, 523.25, 523.25, 0.8, 0, false], [0, 392.00, 659.25, 0.9, 2, false],
+          [98.00,  293.66, 587.33, 0.9, 1, false], [0, 392.00, 659.25, 0.8, 2, false], [0, 493.88, 783.99, 0.8, 3, false], [0, 392.00, 880.00, 1.0, 2, false],
+          [98.00,  293.66, 783.99, 1.1, 3, false], [0, 392.00, 659.25, 0.8, 1, false], [0, 293.66, 587.33, 0.9, 0, false], [0, 392.00, 0,      0.6, 2, false],
+          // C段：晴空高潮副歌
+          [130.81, 329.63, 1046.50, 1.0, 3, false], [0, 392.00, 880.00, 0.8, 2, false], [0, 523.25, 783.99, 0.8, 1, false], [0, 392.00, 659.25, 0.9, 0, false],
+          [110.00, 261.63, 880.00, 0.9, 2, false],  [0, 329.63, 783.99, 0.8, 1, false], [0, 440.00, 659.25, 0.8, 0, false], [0, 329.63, 783.99, 0.9, 2, false],
+          [87.31,  261.63, 698.46, 0.9, 1, false],  [0, 349.23, 659.25, 0.8, 2, false], [0, 440.00, 587.33, 0.8, 1, false], [0, 349.23, 523.25, 0.9, 0, false],
+          [98.00,  293.66, 587.33, 0.9, 1, false],  [0, 392.00, 659.25, 0.8, 2, false], [130.81, 329.63, 523.25, 1.3, 3, false], [0, 392.00, 0,      0.7, 0, false]
         ]
       }
     ];
@@ -2474,69 +2520,117 @@
       return roomAudio.ctx;
     }
 
+    // 柔潤連貫鋼琴音色（主音＋溫暖泛音＋長延音殘響，避免斷斷續續）
     function playSoftPianoVoice(ctx, freq, duration, vol, voiceKind = 'lead') {
       if (!freq || vol <= 0.001) return;
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
+      const relDur = Math.max(0.55, duration * 1.35);
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
 
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      const subGain = ctx.createGain();
+      subGain.gain.setValueAtTime(voiceKind === 'lead' ? 0.14 : 0.06, now);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(voiceKind === 'bass' ? 320 : 920, now);
-      filter.Q.setValueAtTime(0.7, now);
+      filter.frequency.setValueAtTime(voiceKind === 'bass' ? 340 : 960, now);
+      filter.Q.setValueAtTime(0.6, now);
 
-      const scaleMap = { bass: 0.068, pad: 0.036, lead: 0.078 };
+      const scaleMap = { bass: 0.065, pad: 0.038, lead: 0.078 };
       const peak = (scaleMap[voiceKind] || 0.06) * vol;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.035);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + relDur);
 
-      osc.connect(filter);
+      osc1.connect(filter);
+      osc2.connect(subGain);
+      subGain.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
 
-      osc.start(now);
-      osc.stop(now + duration + 0.04);
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + relDur + 0.05);
+      osc2.stop(now + relDur + 0.05);
     }
 
-    function playBgmStep() {
-      if (!roomAudio.bgmEnabled || (rgState && rgState.inPlay)) return;
-      if (!roomAudio.ctx || roomAudio.ctx.state === 'suspended') return;
-      const skyId = (state.skyMode || 0) % 3;
-      const bgm = SKY_BGM_DATA[skyId];
-      const step = bgm.phrases[roomAudio.bgmStep % bgm.phrases.length];
-      roomAudio.bgmStep++;
-      if (!step || roomAudio.bgmVol <= 0.01) return;
-
+    function playSongStepData(song, stepIdx, volMultiplier = 1.0) {
+      if (!song || !song.steps || song.steps.length === 0) return;
+      const step = song.steps[stepIdx % song.steps.length];
+      if (!step) return;
       try {
-        const ctx = roomAudio.ctx;
+        const ctx = ensureRoomAudioCtx();
         const [bassFreq, padFreq, leadFreq, dur] = step;
-        if (bassFreq > 0) playSoftPianoVoice(ctx, bassFreq, dur * 1.4, roomAudio.bgmVol, 'bass');
-        if (padFreq > 0) playSoftPianoVoice(ctx, padFreq, dur * 1.1, roomAudio.bgmVol, 'pad');
-        if (leadFreq > 0) playSoftPianoVoice(ctx, leadFreq, dur, roomAudio.bgmVol, 'lead');
+        const v = roomAudio.bgmVol * volMultiplier;
+        if (bassFreq > 0) playSoftPianoVoice(ctx, bassFreq, dur * 1.45, v, 'bass');
+        if (padFreq > 0) playSoftPianoVoice(ctx, padFreq, dur * 1.25, v, 'pad');
+        if (leadFreq > 0) playSoftPianoVoice(ctx, leadFreq, dur * 1.15, v, 'lead');
       } catch (e) {}
     }
 
-    function restartBgmTimer() {
+    // 房間背景音樂步進（當音遊視窗打開時自動讓位，絕不與試聽或遊戲打架）
+    function playBgmStep() {
+      if (!roomAudio.bgmEnabled || (rgState && rgState.open)) return;
+      if (!roomAudio.ctx || roomAudio.ctx.state === 'suspended') return;
+      if (roomAudio.bgmVol <= 0.01) return;
+      const skyId = (state.skyMode || 0) % 3;
+      const song = SKY_SONGS_FULL[skyId];
+      playSongStepData(song, roomAudio.bgmStep, 1.0);
+      roomAudio.bgmStep++;
+    }
+
+    function stopBgmTimer() {
       if (roomAudio.bgmTimer) {
         clearInterval(roomAudio.bgmTimer);
         roomAudio.bgmTimer = null;
       }
-      if (roomAudio.bgmEnabled) {
+    }
+
+    function restartBgmTimer() {
+      stopBgmTimer();
+      if (roomAudio.bgmEnabled && (!rgState || !rgState.open)) {
         const skyId = (state.skyMode || 0) % 3;
         playBgmStep();
-        roomAudio.bgmTimer = setInterval(playBgmStep, SKY_BGM_DATA[skyId].stepMs);
+        roomAudio.bgmTimer = setInterval(playBgmStep, SKY_SONGS_FULL[skyId].stepMs);
       }
     }
 
-    // 使用者第一次觸控或點擊任何位置時自動解鎖並播放預設開啟的 BGM
+    // 光碟選曲台試聽播放器（獨立計時器，切換光碟時立刻清空重播，絕不重疊）
+    function stopLobbyPreviewPlayer() {
+      if (roomAudio.lobbyTimer) {
+        clearInterval(roomAudio.lobbyTimer);
+        roomAudio.lobbyTimer = null;
+      }
+    }
+
+    function startLobbyPreviewPlayer(songId) {
+      stopBgmTimer();
+      stopLobbyPreviewPlayer();
+      roomAudio.lobbyStep = 0;
+      const song = SKY_SONGS_FULL[songId % 3];
+      const tickFn = () => {
+        if (!rgState.open || rgState.inPlay) {
+          stopLobbyPreviewPlayer();
+          return;
+        }
+        playSongStepData(song, roomAudio.lobbyStep, 1.0);
+        roomAudio.lobbyStep++;
+      };
+      tickFn();
+      roomAudio.lobbyTimer = setInterval(tickFn, song.stepMs);
+    }
+
     function unlockDefaultBgmOnFirstGesture() {
       if (!roomAudio.bgmEnabled) return;
       ensureRoomAudioCtx();
-      if (!roomAudio.bgmTimer) {
+      if (!roomAudio.bgmTimer && (!rgState || !rgState.open)) {
         restartBgmTimer();
       }
     }
@@ -2549,9 +2643,8 @@
       if (roomAudio.bgmEnabled) {
         roomAudio.bgmStep = 0;
         restartBgmTimer();
-      } else if (roomAudio.bgmTimer) {
-        clearInterval(roomAudio.bgmTimer);
-        roomAudio.bgmTimer = null;
+      } else {
+        stopBgmTimer();
       }
       renderAudioModalUI();
     }
@@ -2559,7 +2652,7 @@
     function switchSkyAndBgm(skyId) {
       state.skyMode = skyId;
       saveState();
-      if (roomAudio.bgmEnabled) {
+      if (roomAudio.bgmEnabled && (!rgState || !rgState.open)) {
         roomAudio.bgmStep = 0;
         restartBgmTimer();
       }
@@ -2664,7 +2757,7 @@
 
     function renderAudioModalUI() {
       const skyId = (state.skyMode || 0) % 3;
-      document.getElementById('bgm-sky-label').textContent = SKY_BGM_DATA[skyId].label;
+      document.getElementById('bgm-sky-label').textContent = SKY_SONGS_FULL[skyId].label;
 
       const btnBgm = document.getElementById('btn-bgm-toggle');
       if (roomAudio.bgmEnabled) {
@@ -4025,89 +4118,9 @@
     }
 
     /* ==========================================================================
-       12. 三天空主題 4K 音樂節奏小遊戲（光碟試聽輪播＋三種不同曲風）
+       12. 三天空主題 4K 音樂節奏小遊戲（共用 SKY_SONGS_FULL 完整鋼琴曲，無打架重疊）
        ========================================================================== */
-    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v10';
-
-    function buildFullSongChart(motifA, motifB, chorusMotif, repeats, includeDoubles = false) {
-      const steps = [];
-      const fullPattern = [
-        ...motifA, ...motifA,
-        ...motifB, ...motifB,
-        ...chorusMotif, ...chorusMotif,
-        ...motifA, ...chorusMotif
-      ];
-      for (let r = 0; r < repeats; r++) {
-        for (let i = 0; i < fullPattern.length; i++) {
-          const item = fullPattern[i];
-          if (includeDoubles && i % 4 === 2) {
-            const laneA = item[0];
-            const laneB = (laneA + 2) % 4;
-            steps.push([
-              { lane: laneA, freq: item[1], isDouble: true },
-              { lane: laneB, freq: item[1] * 1.25, isDouble: true }
-            ]);
-          } else {
-            steps.push([
-              { lane: item[0], freq: item[1], isDouble: false }
-            ]);
-          }
-        }
-      }
-      return steps;
-    }
-
-    // 三首曲風完全不同：圓舞曲、深夜小調八音盒、輕快活潑大調
-    const RG_SONGS = [
-      {
-        id: 0,
-        genre: '3/4 柔光圓舞曲',
-        name: '暮色星河圓舞曲',
-        sub: '01:28 ・ 柔和入門',
-        theme: 'twilight',
-        bpm: 108,
-        previewNotes: [392.00, 493.88, 523.25, 440.00, 392.00, 329.63],
-        stepsSeq: buildFullSongChart(
-          [[0, 392.00], [2, 493.88], [3, 523.25], [1, 440.00], [0, 392.00], [2, 329.63], [3, 349.23], [1, 440.00]],
-          [[0, 329.63], [1, 392.00], [2, 523.25], [3, 587.33], [2, 523.25], [1, 440.00], [0, 392.00], [3, 493.88]],
-          [[3, 659.25], [2, 587.33], [1, 523.25], [0, 440.00], [2, 523.25], [3, 587.33], [1, 493.88], [0, 392.00]],
-          2,
-          false
-        )
-      },
-      {
-        id: 1,
-        genre: '深夜小調小夜曲',
-        name: '靜謐星夜流星曲',
-        sub: '01:18 ・ 雙顆同時雙押',
-        theme: 'starry',
-        bpm: 118,
-        previewNotes: [329.63, 493.88, 523.25, 440.00, 349.23, 329.63],
-        stepsSeq: buildFullSongChart(
-          [[3, 493.88], [2, 440.00], [1, 392.00], [0, 329.63], [1, 392.00], [3, 587.33], [2, 493.88], [0, 392.00]],
-          [[0, 293.66], [2, 392.00], [1, 440.00], [3, 523.25], [2, 493.88], [1, 440.00], [3, 587.33], [0, 329.63]],
-          [[3, 659.25], [2, 587.33], [1, 493.88], [0, 440.00], [1, 392.00], [2, 440.00], [3, 493.88], [1, 587.33]],
-          2,
-          true
-        )
-      },
-      {
-        id: 2,
-        genre: '輕快跳躍大調快板',
-        name: '晨光晴空雲朵謠',
-        sub: '01:12 ・ 輕快鋼琴',
-        theme: 'daylight',
-        bpm: 136,
-        previewNotes: [523.25, 659.25, 587.33, 523.25, 493.88, 587.33, 659.25, 783.99],
-        stepsSeq: buildFullSongChart(
-          [[0, 523.25], [1, 659.25], [2, 587.33], [3, 523.25], [2, 493.88], [3, 587.33], [1, 659.25], [0, 783.99]],
-          [[1, 659.25], [2, 523.25], [3, 587.33], [2, 659.25], [0, 783.99], [2, 659.25], [1, 587.33], [3, 523.25]],
-          [[0, 523.25], [1, 659.25], [2, 783.99], [3, 1046.50], [1, 783.99], [2, 659.25], [0, 587.33], [3, 523.25]],
-          2,
-          false
-        )
-      }
-    ];
+    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v11';
 
     let rgRecords = loadRgRecords();
     function loadRgRecords() {
@@ -4127,31 +4140,6 @@
       } catch (e) {}
     }
 
-    function playRgTone(freq, theme, voiceKind = 'lead') {
-      try {
-        const ctx = ensureRoomAudioCtx();
-        playSoftPianoVoice(ctx, freq, voiceKind === 'bass' ? 0.95 : 0.78, voiceKind === 'bass' ? 0.35 : 0.80, voiceKind);
-      } catch (e) {}
-    }
-
-    // 切換光碟時即時播放該曲目試聽片段，並同步房間 BGM 曲風
-    let previewTimers = [];
-    function playDiscPreview(songId) {
-      previewTimers.forEach(t => clearTimeout(t));
-      previewTimers = [];
-      const song = RG_SONGS[songId];
-      if (!song) return;
-      const stepDelay = song.theme === 'daylight' ? 150 : (song.theme === 'starry' ? 240 : 210);
-      song.previewNotes.forEach((freq, idx) => {
-        const tm = setTimeout(() => {
-          if (rgState.open && !rgState.inPlay) {
-            playRgTone(freq, song.theme, 'lead');
-          }
-        }, idx * stepDelay);
-        previewTimers.push(tm);
-      });
-    }
-
     const rgState = {
       open: false,
       inPlay: false,
@@ -4159,8 +4147,8 @@
       playing: false,
       paused: false,
       songTime: 0,
-      totalDuration: 85,
-      lastBeatPlayed: -1,
+      totalDuration: 60,
+      lastStepPlayed: -1,
       lastTs: 0,
       score: 0,
       combo: 0,
@@ -4185,7 +4173,6 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       showRhythmLobby();
-      playDiscPreview(rgState.songId);
     }
 
     function showRhythmLobby() {
@@ -4197,24 +4184,28 @@
       document.getElementById('rg-play-view').classList.add('hidden');
       document.getElementById('rg-play-view').classList.remove('flex');
       updateDiscLobbyInfo();
+      // 選曲大廳獨立播放目前選中光碟的完整旋律，並確保房間 BGM 暫停不重疊
+      startLobbyPreviewPlayer(rgState.songId);
     }
 
     function prevLobbySong() {
-      rgState.songId = (rgState.songId + RG_SONGS.length - 1) % RG_SONGS.length;
-      switchSkyAndBgm(rgState.songId);
+      rgState.songId = (rgState.songId + SKY_SONGS_FULL.length - 1) % SKY_SONGS_FULL.length;
+      state.skyMode = rgState.songId;
+      saveState();
       updateDiscLobbyInfo();
-      playDiscPreview(rgState.songId);
+      startLobbyPreviewPlayer(rgState.songId);
     }
 
     function nextLobbySong() {
-      rgState.songId = (rgState.songId + 1) % RG_SONGS.length;
-      switchSkyAndBgm(rgState.songId);
+      rgState.songId = (rgState.songId + 1) % SKY_SONGS_FULL.length;
+      state.skyMode = rgState.songId;
+      saveState();
       updateDiscLobbyInfo();
-      playDiscPreview(rgState.songId);
+      startLobbyPreviewPlayer(rgState.songId);
     }
 
     function updateDiscLobbyInfo() {
-      const s = RG_SONGS[rgState.songId];
+      const s = SKY_SONGS_FULL[rgState.songId];
       const rec = rgRecords[s.id] || { best: 0, rank: '' };
       document.getElementById('rg-disc-genre').textContent = s.genre;
       document.getElementById('rg-disc-title').textContent = s.name;
@@ -4223,7 +4214,7 @@
       document.getElementById('rg-disc-rank').textContent = rec.rank ? `RANK ${rec.rank}` : 'RANK -';
 
       const dotsEl = document.getElementById('rg-disc-dots');
-      dotsEl.innerHTML = RG_SONGS.map((songItem, idx) =>
+      dotsEl.innerHTML = SKY_SONGS_FULL.map((songItem, idx) =>
         `<span class="w-2.5 h-2.5 rounded-full transition ${idx === rgState.songId ? 'bg-[#F7D275] scale-125' : 'bg-white/25'}"></span>`
       ).join('');
     }
@@ -4235,7 +4226,7 @@
       dctx.imageSmoothingEnabled = false;
       const w = dc.width;
       const h = dc.height;
-      const song = RG_SONGS[rgState.songId];
+      const song = SKY_SONGS_FULL[rgState.songId];
       const sky = skyThemes[song.id % 3];
 
       for (let y = 0; y < h; y += 2) {
@@ -4277,8 +4268,8 @@
     }
 
     function enterRhythmPlay() {
-      previewTimers.forEach(t => clearTimeout(t));
-      previewTimers = [];
+      stopLobbyPreviewPlayer();
+      stopBgmTimer();
       rgState.inPlay = true;
       document.getElementById('rg-lobby-view').classList.add('hidden');
       document.getElementById('rg-lobby-view').classList.remove('flex');
@@ -4290,12 +4281,10 @@
 
     function backToRhythmLobby() {
       showRhythmLobby();
-      playDiscPreview(rgState.songId);
     }
 
     function closeRhythmGame() {
-      previewTimers.forEach(t => clearTimeout(t));
-      previewTimers = [];
+      stopLobbyPreviewPlayer();
       rgState.open = false;
       rgState.inPlay = false;
       rgState.playing = false;
@@ -4306,13 +4295,14 @@
       if (roomAudio.bgmEnabled) restartBgmTimer();
     }
 
+    // 依照 SKY_SONGS_FULL 的完整樂曲（重複 3 遍構成完整演奏）產生音符譜面
     function prepareRhythmSong(id) {
-      const song = RG_SONGS[id];
-      const beatSec = 60 / song.bpm;
+      const song = SKY_SONGS_FULL[id];
+      const stepSec = song.stepMs / 1000;
       rgState.playing = false;
       rgState.paused = false;
-      rgState.songTime = -1.6;
-      rgState.lastBeatPlayed = -1;
+      rgState.songTime = -1.5;
+      rgState.lastStepPlayed = -1;
       rgState.score = 0;
       rgState.combo = 0;
       rgState.perf = 0;
@@ -4322,21 +4312,24 @@
       rgState.particles = [];
       rgState.notes = [];
 
-      song.stepsSeq.forEach((stepNotes, stepIdx) => {
-        const t = stepIdx * beatSec;
-        stepNotes.forEach(nObj => {
-          rgState.notes.push({
-            lane: nObj.lane,
-            freq: nObj.freq,
-            isDouble: !!nObj.isDouble,
-            time: t,
-            hit: false,
-            missed: false
-          });
-        });
-      });
+      const repeats = 3;
+      const totalSteps = song.steps.length * repeats;
+      for (let idx = 0; idx < totalSteps; idx++) {
+        const st = song.steps[idx % song.steps.length];
+        const [, , leadFreq, , lane, isDouble] = st;
+        if (leadFreq > 0) {
+          const t = idx * stepSec;
+          if (isDouble) {
+            const laneB = (lane + 2) % 4;
+            rgState.notes.push({ lane, freq: leadFreq, isDouble: true, time: t, hit: false, missed: false });
+            rgState.notes.push({ lane: laneB, freq: leadFreq * 1.25, isDouble: true, time: t, hit: false, missed: false });
+          } else {
+            rgState.notes.push({ lane, freq: leadFreq, isDouble: false, time: t, hit: false, missed: false });
+          }
+        }
+      }
 
-      rgState.totalDuration = song.stepsSeq.length * beatSec + 1.4;
+      rgState.totalDuration = totalSteps * stepSec + 1.2;
       document.getElementById('rg-pause-mask').classList.add('hidden');
       document.getElementById('rg-pause-mask').classList.remove('flex');
       document.getElementById('rg-result-mask').classList.add('hidden');
@@ -4379,10 +4372,12 @@
 
     function triggerRgLane(lane) {
       rgState.laneFlash[lane] = 1.0;
-      const song = RG_SONGS[rgState.songId];
+      const song = SKY_SONGS_FULL[rgState.songId];
       if (!rgState.playing || rgState.paused) {
-        const previewFreqs = [261.63, 329.63, 392.00, 523.25];
-        playRgTone(previewFreqs[lane], song.theme, 'lead');
+        const previewFreqs = [392.00, 440.00, 523.25, 659.25];
+        try {
+          playSoftPianoVoice(ensureRoomAudioCtx(), previewFreqs[lane], 0.65, 0.85, 'lead');
+        } catch (e) {}
         return;
       }
 
@@ -4400,7 +4395,10 @@
 
       if (target && minDiff <= 0.24) {
         target.hit = true;
-        playRgTone(target.freq, song.theme, 'lead');
+        // 擊中時加上清亮高音琴鍵回響
+        try {
+          playSoftPianoVoice(ensureRoomAudioCtx(), target.freq * 2, 0.5, 0.55, 'lead');
+        } catch (e) {}
         rgState.combo++;
         if (minDiff <= 0.11) {
           rgState.perf++;
@@ -4464,7 +4462,7 @@
         badgeEl.textContent = 'FINISHED';
       }
 
-      document.getElementById('rg-res-title').textContent = RG_SONGS[rgState.songId].name;
+      document.getElementById('rg-res-title').textContent = SKY_SONGS_FULL[rgState.songId].name;
       document.getElementById('rg-res-score').textContent = String(rgState.score).padStart(6, '0');
       document.getElementById('rg-res-newbest').classList.toggle('hidden', !isNewBest);
       document.getElementById('rg-res-perf').textContent = rgState.perf;
@@ -4539,7 +4537,7 @@
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
       const H = canvas.height;
-      const song = RG_SONGS[rgState.songId];
+      const song = SKY_SONGS_FULL[rgState.songId];
       const theme = song.theme;
 
       if (rgState.playing && !rgState.paused) {
@@ -4547,21 +4545,13 @@
         rgState.lastTs = now;
         rgState.songTime += dt;
 
-        const beatSec = 60 / song.bpm;
-        const curBeat = Math.floor(rgState.songTime / beatSec);
-        if (curBeat >= 0 && curBeat !== rgState.lastBeatPlayed && curBeat < song.stepsSeq.length) {
-          rgState.lastBeatPlayed = curBeat;
-          const stepNotes = song.stepsSeq[curBeat];
-          if (stepNotes && stepNotes[0]) {
-            playRgTone(stepNotes[0].freq, theme, 'pad');
-          }
-          if (curBeat % 2 === 0) {
-            const chordRoots = theme === 'starry'
-              ? [110.00, 87.31, 82.41, 110.00]
-              : [130.81, 98.00, 110.00, 87.31];
-            const root = chordRoots[Math.floor(curBeat / 4) % chordRoots.length];
-            playRgTone(root, theme, 'bass');
-          }
+        // 演奏中同步播放與該天空完全相同的完整鋼琴背景樂曲（主旋律＋和弦＋低音）
+        const stepSec = song.stepMs / 1000;
+        const curStep = Math.floor(rgState.songTime / stepSec);
+        const totalSteps = song.steps.length * 3;
+        if (curStep >= 0 && curStep !== rgState.lastStepPlayed && curStep < totalSteps) {
+          rgState.lastStepPlayed = curStep;
+          playSongStepData(song, curStep, 0.95);
           updateRgHud();
         }
 
