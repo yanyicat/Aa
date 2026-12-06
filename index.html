@@ -2873,10 +2873,34 @@
     function renderLoop() {
       animTick++;
 
-      view.scale += (view.targetScale - view.scale) * 0.28;
-      view.offsetX += (view.targetOffsetX - view.offsetX) * 0.28;
-      view.offsetY += (view.targetOffsetY - view.offsetY) * 0.28;
+// 1. zoomView 改成直接算好不閃爍：
+function zoomView(delta) {
+  const cx = vCanvas.width * 0.5;
+  const cy = vCanvas.height * 0.5;
+  const prev = view.scale;
+  const next = Math.max(0.55, Math.min(2.8, prev + delta));
+  const ratio = next / prev;
+  view.scale = next;
+  view.offsetX = cx - (cx - view.offsetX) * ratio;
+  view.offsetY = cy - (cy - view.offsetY) * ratio;
+}
 
+// 2. touchmove 改成以雙指中點縮放且直接更新：
+vCanvas.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && pinchStartDist > 0) {
+    const t0 = e.touches[0];
+    const t1 = e.touches[1];
+    const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+    const midX = (t0.clientX + t1.clientX) * 0.5;
+    const midY = (t0.clientY + t1.clientY) * 0.5;
+    const prev = view.scale;
+    const next = Math.max(0.55, Math.min(2.8, pinchStartScale * (dist / pinchStartDist)));
+    const ratio = next / prev;
+    view.scale = next;
+    view.offsetX = midX - (midX - view.offsetX) * ratio;
+    view.offsetY = midY - (midY - view.offsetY) * ratio;
+  }
+}, { passive: true });
       if (animTick >= nextAutoIdleTick && !avatar.walking) {
         nextAutoIdleTick = animTick + 600;
         runIdleRoutine();
