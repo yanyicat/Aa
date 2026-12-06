@@ -101,6 +101,17 @@
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
+    .disc-stage-ring {
+      width: 224px;
+      height: 224px;
+      border-radius: 999px;
+      padding: 10px;
+      background: radial-gradient(circle, rgba(247,210,117,0.18) 0%, rgba(235,200,196,0.06) 65%, transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
     .disc-spinner {
       width: 196px;
       height: 196px;
@@ -110,28 +121,55 @@
       align-items: center;
       justify-content: center;
       background:
-        repeating-radial-gradient(circle, #171321 0px, #171321 4px, #2A233A 5px, #171321 6px);
+        conic-gradient(from 35deg, rgba(255,255,255,0.14) 0deg, transparent 45deg, transparent 180deg, rgba(255,255,255,0.12) 225deg, transparent 270deg),
+        repeating-radial-gradient(circle, #171321 0px, #171321 4px, #2D2540 5px, #171321 6px);
       border: 3px solid #FEF2F1;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-      animation: discSpin 9s linear infinite;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), inset 0 0 0 3px rgba(247,210,117,0.35);
+      animation: discSpin 8s linear infinite;
     }
     .disc-center-sky {
-      width: 84px;
-      height: 84px;
+      width: 86px;
+      height: 86px;
       border-radius: 999px;
       overflow: hidden;
-      border: 2.5px solid #FFF9F8;
-      box-shadow: inset 0 0 0 2px rgba(36, 22, 21, 0.4);
+      border: 3px solid #FFF9F8;
+      box-shadow: 0 0 0 2px #4A3533, inset 0 0 0 2px rgba(36, 22, 21, 0.4);
       position: relative;
     }
     .disc-spindle {
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
       background: #FFF9F8;
-      border: 1.5px solid #4A3533;
+      border: 2px solid #4A3533;
       position: absolute;
       z-index: 3;
+    }
+    .tonearm-pin {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #F7D275;
+      border: 2.5px solid #4A3533;
+      box-shadow: 0 2px 0 #4A3533;
+      z-index: 5;
+    }
+    .tonearm-bar {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      width: 5px;
+      height: 78px;
+      background: #FEF2F1;
+      border: 1.5px solid #4A3533;
+      border-radius: 99px;
+      transform-origin: top center;
+      transform: rotate(28deg);
+      z-index: 4;
+      pointer-events: none;
     }
 
     .book-stage { perspective: 1000px; }
@@ -187,7 +225,7 @@
         <rect x="4" y="10" width="8" height="4" fill="#FEF2F1" stroke="#4A3533" stroke-width="1"/>
       </svg>
     </button>
-    <button id="btn-audio-modal" onclick="openModal('modal-audio')" class="px-btn" aria-label="背景音樂與白噪音">
+    <button id="btn-audio-modal" onclick="openModal('modal-audio')" class="px-btn is-on" aria-label="背景音樂與白噪音">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="6" y="3" width="6" height="2" fill="#4A3533"/>
         <rect x="6" y="3" width="2" height="8" fill="#4A3533"/>
@@ -676,10 +714,10 @@
         <div class="flex items-center justify-between">
           <div>
             <div class="text-xs font-bold text-[#4A3533]">天空專屬柔和鋼琴背景音樂</div>
-            <div id="bgm-sky-label" class="text-[11px] font-bold text-[#987470]">目前天空：暮色星河・柔光鋼琴曲</div>
+            <div id="bgm-sky-label" class="text-[11px] font-bold text-[#987470]">目前天空：暮色星河・柔光圓舞曲</div>
           </div>
-          <button id="btn-bgm-toggle" onclick="toggleRoomBgm()" class="px-action px-3 py-1.5 text-xs font-bold bg-[#FEF2F1] text-[#4A3533]">
-            開啟音樂
+          <button id="btn-bgm-toggle" onclick="toggleRoomBgm()" class="px-action px-3 py-1.5 text-xs font-bold bg-[#6D4E4B] text-[#FEF2F1]">
+            音樂播放中
           </button>
         </div>
         <div class="grid grid-cols-3 gap-1.5 pt-1">
@@ -708,7 +746,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 10：星穹音律 4K 音樂節奏小遊戲（中央旋轉光碟＋動態像素天空＋左右滑動選曲） ==================== -->
+  <!-- ==================== 彈窗 10：星穹音律 4K 音樂節奏小遊戲（光碟試聽輪播＋三種不同曲風） ==================== -->
   <div id="modal-rhythm" class="fixed inset-0 bg-[#1B1326] hidden flex-col z-50 select-none" style="padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);">
 
     <div id="rg-lobby-view" class="flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-[#231934] via-[#2D203E] to-[#1B1326] text-[#FEF2F1]">
@@ -718,26 +756,29 @@
         <div class="w-16"></div>
       </div>
 
-      <!-- 左右滑動光碟舞台 -->
-      <div id="rg-disc-swipe-area" class="flex-1 flex flex-col items-center justify-center px-5 py-4 gap-4">
-        <div class="flex items-center justify-center gap-5 w-full max-w-md">
-          <button onclick="prevLobbySong()" class="w-10 h-10 rounded-full bg-[#FEF2F1]/15 border border-[#FEF2F1]/40 text-white font-black text-base flex items-center justify-center active:scale-95">◀</button>
+      <!-- 左右滑動光碟舞台（切換時即時播放該曲鋼琴試聽） -->
+      <div id="rg-disc-swipe-area" class="flex-1 flex flex-col items-center justify-center px-5 py-4 gap-3.5">
+        <div class="flex items-center justify-center gap-3 sm:gap-5 w-full max-w-md">
+          <button onclick="prevLobbySong()" class="w-10 h-10 rounded-full bg-[#FEF2F1]/15 border-2 border-[#FEF2F1]/40 text-white font-black text-base flex items-center justify-center active:scale-95">◀</button>
 
-          <div class="disc-spinner" onclick="nextLobbySong()">
-            <div class="disc-center-sky">
-              <canvas id="disc-sky-canvas" width="84" height="84" class="w-full h-full block"></canvas>
+          <div class="disc-stage-ring">
+            <div class="tonearm-pin"></div>
+            <div class="tonearm-bar"></div>
+            <div class="disc-spinner" onclick="nextLobbySong()">
+              <div class="disc-center-sky">
+                <canvas id="disc-sky-canvas" width="86" height="86" class="w-full h-full block"></canvas>
+              </div>
+              <div class="disc-spindle"></div>
             </div>
-            <div class="disc-spindle"></div>
           </div>
 
-          <button onclick="nextLobbySong()" class="w-10 h-10 rounded-full bg-[#FEF2F1]/15 border border-[#FEF2F1]/40 text-white font-black text-base flex items-center justify-center active:scale-95">▶</button>
+          <button onclick="nextLobbySong()" class="w-10 h-10 rounded-full bg-[#FEF2F1]/15 border-2 border-[#FEF2F1]/40 text-white font-black text-base flex items-center justify-center active:scale-95">▶</button>
         </div>
 
-        <!-- 曲目指示點 -->
         <div id="rg-disc-dots" class="flex items-center gap-2"></div>
 
-        <!-- 下方資訊：歌名、分數、RANK 等級（無 emoji） -->
-        <div class="w-full max-w-sm bg-[#241615]/85 border-2 border-[#BFA9A6]/45 rounded-2xl p-4 text-center space-y-2.5">
+        <div class="w-full max-w-sm bg-[#241615]/88 border-2 border-[#BFA9A6]/50 rounded-2xl p-4 text-center space-y-2 shadow-xl">
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-[#F7D275]/20 border border-[#F7D275]/50 text-[10px] font-bold text-[#F7D275]" id="rg-disc-genre">3/4 柔光圓舞曲</div>
           <div id="rg-disc-title" class="text-base font-black text-white tracking-wide">暮色星河圓舞曲</div>
           <div id="rg-disc-sub" class="text-[11px] text-[#D8C2BF]">01:28 ・ 柔和入門</div>
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
@@ -822,7 +863,7 @@
     /* ==========================================================================
        1. 2 倍超精細 2:1 等角點陣網格系統 (540×880 離屏畫布)
        ========================================================================== */
-    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v19';
+    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v20';
     const PIX_W = 540;
     const PIX_H = 880;
 
@@ -910,10 +951,10 @@
 
     const DEFAULT_DECOR = {
       rug:        { gx: 3.2, gy: 2.2, r: 2.3, name: '花瓣蕾絲圓地毯' },
-      window:     { gx: 6.6, gz: 3.1, name: '右牆星河大窗戶' },
+      window:     { gx: 6.4, gz: 3.1, name: '右牆星河大窗戶' },
       gamewindow: { gy: 1.2, gz: 3.5, name: '星穹音遊圓小窗' },
       painting:   { gy: 7.8, gz: 3.2, name: '左牆雕花大相框' },
-      rightframe: { gx: 9.2, gz: 2.9, name: '右牆雕花畫框' }
+      rightframe: { gx: 8.8, gz: 2.8, name: '右牆雕花畫框' }
     };
 
     const STICKER_CATALOG = [
@@ -960,8 +1001,8 @@
       decorPos: JSON.parse(JSON.stringify(DEFAULT_DECOR)),
       extraFurnitures: [
         { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9, gy: 0, rot: 1 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0, gy: 0, rot: 0 },
-        { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 4.0, gy: 5.5, rot: 0 }
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0.2, gy: 0.2, rot: 0 },
+        { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 3.8, gy: 4.5, rot: 0 }
       ],
       placedStickers: [],
       stickerLib: JSON.parse(JSON.stringify(STICKER_CATALOG)),
@@ -1382,13 +1423,14 @@
       }
     }
 
+    // 右牆雕花畫框（完全貼齊右牆平行四邊形斜率，不超界、完整填滿內框）
     function drawRightWallFrame() {
       const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
-      const gxCenter = Math.max(8.3, Math.min(9.6, rf.gx));
-      const gzCenter = Math.max(2.3, Math.min(3.8, rf.gz));
-      const pTL = gToPx(gxCenter - 0.8, 0.05, gzCenter + 0.7);
-      const pTR = gToPx(gxCenter + 0.8, 0.05, gzCenter + 0.7);
-      const pBL = gToPx(gxCenter - 0.8, 0.05, gzCenter - 0.7);
+      const gxCenter = Math.max(8.1, Math.min(9.1, rf.gx));
+      const gzCenter = Math.max(2.3, Math.min(3.7, rf.gz));
+      const pTL = gToPx(gxCenter - 0.72, 0.05, gzCenter + 0.68);
+      const pTR = gToPx(gxCenter + 0.72, 0.05, gzCenter + 0.68);
+      const pBL = gToPx(gxCenter - 0.72, 0.05, gzCenter - 0.68);
       const w = pTR.x - pTL.x;
       const h = pBL.y - pTL.y;
       const isSel = isFurnMode && selFurnKey === 'rightframe';
@@ -1409,10 +1451,12 @@
       if (artUrl) {
         const im = getImg(artUrl);
         if (im) {
+          const pad = 6;
+          const iw = Math.max(1, w - pad * 2);
+          const ih = Math.max(1, h - pad * 2);
           pCtx.save();
-          pCtx.setTransform(1, 0.5, 0, 1, pTL.x + 6, pTL.y + 3);
-          const iw = Math.max(1, w - 12);
-          const ih = Math.max(1, h - 12);
+          // 沿著右牆斜率 (1, 0.5) 變形並裁切在相框內緣
+          pCtx.setTransform(1, 0.5, 0, 1, pTL.x + pad, pTL.y + pad + Math.round(pad * 0.5));
           pCtx.beginPath();
           pCtx.rect(0, 0, iw, ih);
           pCtx.clip();
@@ -1466,11 +1510,11 @@
     function drawWallWindow() {
       const sky = skyThemes[state.skyMode || 0];
       const winPos = state.decorPos.window || DEFAULT_DECOR.window;
-      const gxCenter = Math.max(2.0, Math.min(7.5, winPos.gx));
+      const gxCenter = Math.max(2.0, Math.min(7.2, winPos.gx));
       const gzCenter = Math.max(2.6, Math.min(3.4, winPos.gz));
-      const pTL = gToPx(gxCenter - 1.5, 0.05, gzCenter + 1.3);
-      const pTR = gToPx(gxCenter + 1.5, 0.05, gzCenter + 1.3);
-      const pBL = gToPx(gxCenter - 1.5, 0.05, gzCenter - 1.3);
+      const pTL = gToPx(gxCenter - 1.45, 0.05, gzCenter + 1.3);
+      const pTR = gToPx(gxCenter + 1.45, 0.05, gzCenter + 1.3);
+      const pBL = gToPx(gxCenter - 1.45, 0.05, gzCenter - 1.3);
       const w = pTR.x - pTL.x;
       const h = pBL.y - pTL.y;
       const isSel = isFurnMode && selFurnKey === 'window';
@@ -1833,61 +1877,65 @@
       if (accCol) pxRect(cx - 6, cy - 10, 14, 2, accCol);
     }
 
-    // 大號毛絨小熊娃娃椅後層：胖嘟嘟熊頭、大耳朵與毛絨身體
+    // 縱向拉長型毛絨小熊娃娃椅後層：高挑熊頭、圓熊耳與長身靠背（不橫向拉寬）
     function drawPlushBearChairBack(gx, gy) {
-      const p = gToPx(gx + 0.9, gy + 0.9, 0);
+      const p = gToPx(gx + 0.85, gy + 0.85, 0);
       const furDark = '#78482A';
       const furMid = '#B07042';
       const furLight = '#D49562';
       const snout = '#F2D2A8';
 
-      pxRect(p.x - 46, p.y - 3, 92, 8, 'rgba(36, 22, 21, 0.30)');
+      pxRect(p.x - 32, p.y - 3, 64, 7, 'rgba(36, 22, 21, 0.30)');
 
-      pxRect(p.x - 34, p.y - 84, 18, 18, PAL.outline);
-      pxRect(p.x - 32, p.y - 82, 14, 14, furMid);
-      pxRect(p.x - 29, p.y - 79, 8, 8, furDark);
+      // 左右圓耳朵（位置提高）
+      pxRect(p.x - 24, p.y - 96, 14, 16, PAL.outline);
+      pxRect(p.x - 22, p.y - 94, 10, 12, furMid);
+      pxRect(p.x - 20, p.y - 91, 6, 7, furDark);
 
-      pxRect(p.x + 16, p.y - 84, 18, 18, PAL.outline);
-      pxRect(p.x + 18, p.y - 82, 14, 14, furMid);
-      pxRect(p.x + 21, p.y - 79, 8, 8, furDark);
+      pxRect(p.x + 10, p.y - 96, 14, 16, PAL.outline);
+      pxRect(p.x + 12, p.y - 94, 10, 12, furMid);
+      pxRect(p.x + 14, p.y - 91, 6, 7, furDark);
 
-      pxRect(p.x - 32, p.y - 72, 64, 38, PAL.outline);
-      pxRect(p.x - 30, p.y - 70, 60, 34, furMid);
-      pxRect(p.x - 28, p.y - 68, 16, 26, furLight);
-      pxRect(p.x + 16, p.y - 68, 12, 28, furDark);
+      // 縱向拉長的熊頭（寬 48，高 38）
+      pxRect(p.x - 24, p.y - 84, 48, 38, PAL.outline);
+      pxRect(p.x - 22, p.y - 82, 44, 34, furMid);
+      pxRect(p.x - 20, p.y - 80, 12, 28, furLight);
+      pxRect(p.x + 12, p.y - 80, 8, 30, furDark);
 
-      pxRect(p.x - 15, p.y - 58, 4, 6, PAL.outline);
-      pxRect(p.x + 11, p.y - 58, 4, 6, PAL.outline);
-      pxRect(p.x - 10, p.y - 51, 20, 13, snout);
-      pxRect(p.x - 3,  p.y - 50, 6, 4, PAL.outline);
+      // 小熊眼睛與淺米色吻部
+      pxRect(p.x - 11, p.y - 68, 3, 6, PAL.outline);
+      pxRect(p.x + 8,  p.y - 68, 3, 6, PAL.outline);
+      pxRect(p.x - 8,  p.y - 61, 16, 12, snout);
+      pxRect(p.x - 2,  p.y - 60, 4, 4, PAL.outline);
 
-      pxRect(p.x - 34, p.y - 38, 68, 34, PAL.outline);
-      pxRect(p.x - 32, p.y - 36, 64, 30, furMid);
-      pxRect(p.x - 20, p.y - 32, 40, 22, snout);
+      // 縱向拉長的毛絨熊身體靠背
+      pxRect(p.x - 26, p.y - 48, 52, 44, PAL.outline);
+      pxRect(p.x - 24, p.y - 46, 48, 40, furMid);
+      pxRect(p.x - 15, p.y - 40, 30, 30, snout);
     }
 
-    // 大號毛絨小熊娃娃椅前層：向兩側張開的抱抱手與貼地熊腳掌
+    // 縱向拉長型毛絨小熊娃娃椅前層：雙臂環抱與貼地熊腳掌
     function drawPlushBearChairFront(gx, gy) {
-      const p = gToPx(gx + 0.9, gy + 0.9, 0);
+      const p = gToPx(gx + 0.85, gy + 0.85, 0);
       const furDark = '#78482A';
       const furMid = '#B07042';
       const snout = '#F2D2A8';
 
-      pxRect(p.x - 48, p.y - 36, 16, 20, PAL.outline);
-      pxRect(p.x - 46, p.y - 34, 12, 16, furMid);
-      pxRect(p.x - 44, p.y - 24, 8, 4, furDark);
+      pxRect(p.x - 36, p.y - 40, 14, 22, PAL.outline);
+      pxRect(p.x - 34, p.y - 38, 10, 18, furMid);
+      pxRect(p.x - 32, p.y - 26, 6, 4, furDark);
 
-      pxRect(p.x + 32, p.y - 36, 16, 20, PAL.outline);
-      pxRect(p.x + 34, p.y - 34, 12, 16, furMid);
-      pxRect(p.x + 36, p.y - 24, 8, 4, furDark);
+      pxRect(p.x + 22, p.y - 40, 14, 22, PAL.outline);
+      pxRect(p.x + 24, p.y - 38, 10, 18, furMid);
+      pxRect(p.x + 26, p.y - 26, 6, 4, furDark);
 
-      pxRect(p.x - 44, p.y - 12, 22, 12, PAL.outline);
-      pxRect(p.x - 42, p.y - 10, 18, 8, furMid);
-      pxRect(p.x - 40, p.y - 8,  14, 5, snout);
+      pxRect(p.x - 34, p.y - 13, 18, 13, PAL.outline);
+      pxRect(p.x - 32, p.y - 11, 14, 9, furMid);
+      pxRect(p.x - 30, p.y - 9,  10, 5, snout);
 
-      pxRect(p.x + 22, p.y - 12, 22, 12, PAL.outline);
-      pxRect(p.x + 24, p.y - 10, 18, 8, furMid);
-      pxRect(p.x + 26, p.y - 8,  14, 5, snout);
+      pxRect(p.x + 16, p.y - 13, 18, 13, PAL.outline);
+      pxRect(p.x + 18, p.y - 11, 14, 9, furMid);
+      pxRect(p.x + 20, p.y - 9,  10, 5, snout);
     }
 
     function drawExtraFurniture(ef) {
@@ -2214,7 +2262,7 @@
       const pxSize = 3;
       const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 3 : (Math.floor(tick / 28) % 2) * 2;
       const startX = Math.round(cx - (W * pxSize) / 2);
-      const startY = Math.round(footY - (15 * pxSize) - bob + (isSitting ? 10 : 0));
+      const startY = Math.round(footY - (15 * pxSize) - bob + (isSitting ? 4 : 0));
 
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
@@ -2232,7 +2280,7 @@
         if (im) {
           const sc = av.customSitScale || 1.0;
           const bob = (Math.floor(tick / 32) % 2) * 2;
-          drawImageContain(ctx, im, cx, footY + 12 - bob, Math.round(80 * sc), Math.round(96 * sc));
+          drawImageContain(ctx, im, cx, footY + 6 - bob, Math.round(80 * sc), Math.round(96 * sc));
           return;
         }
       }
@@ -2242,7 +2290,7 @@
         if (im) {
           const sc = av.customSpriteScale || 1.0;
           const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 4 : (Math.floor(tick / 28) % 2) * 2;
-          drawImageContain(ctx, im, cx, footY - bob + (isSitting ? 12 : 0), Math.round(84 * sc), Math.round(108 * sc));
+          drawImageContain(ctx, im, cx, footY - bob + (isSitting ? 6 : 0), Math.round(84 * sc), Math.round(108 * sc));
           return;
         }
       }
@@ -2342,7 +2390,7 @@
         p(-1, -6, 2, 2, '#D9536F');
       } else if (key === 'lacebow') {
         p(-7, -4, 6, 8, PAL.outline); p(-6, -3, 5, 6, '#F29EB0');
-        p(1, -4, 6, 8, PAL.outline); p(1, -3, 5, 6, '#F29EB0');
+        p(1, -4, 6, 8, PAL.outline); p(1, -3, 5, 6, PAL.pureWhite);
         p(-6, 2, 5, 1, PAL.pureWhite); p(1, 2, 5, 1, PAL.pureWhite);
         p(-2, -3, 4, 6, '#6D4E4B');
       }
@@ -2359,11 +2407,11 @@
     }
 
     /* ==========================================================================
-       7. 柔和溫潤純鋼琴 BGM
+       7. 三種截然不同曲風的柔和鋼琴 BGM（預設開啟，首次點擊畫面自動解鎖播放）
        ========================================================================== */
     const roomAudio = {
       ctx: null,
-      bgmEnabled: false,
+      bgmEnabled: true,
       bgmVol: 0.55,
       bgmTimer: null,
       bgmStep: 0,
@@ -2372,35 +2420,39 @@
       wnNodes: {}
     };
 
+    // 三首風格完全區隔：
+    // 0: 暮色星河 - 3/4 拍夢幻華爾滋圓舞曲（重拍低音＋兩拍輕柔三和弦）
+    // 1: 靜謐星夜 - A 小調抒情慢板八音盒分解和弦（深邃寧靜）
+    // 2: 晨光晴空 - 輕快活潑跳躍大調快板（明亮八分音符跳動）
     const SKY_BGM_DATA = [
       {
-        label: '目前天空：暮色星河・柔光鋼琴曲',
-        stepMs: 420,
+        label: '目前天空：暮色星河・柔光圓舞曲',
+        stepMs: 400,
         phrases: [
-          [130.81, 329.63, 392.00, 1.5], [0, 493.88, 0, 1.2], [0, 392.00, 0, 1.3],
-          [110.00, 261.63, 329.63, 1.5], [0, 392.00, 0, 1.2], [0, 329.63, 0, 1.3],
-          [87.31,  261.63, 349.23, 1.5], [0, 440.00, 0, 1.2], [0, 349.23, 0, 1.3],
-          [98.00,  293.66, 392.00, 1.6], [0, 329.63, 0, 1.2], [0, 293.66, 0, 1.4]
+          [130.81, 0,      392.00, 1.5], [0, 329.63, 493.88, 0.9], [0, 392.00, 523.25, 0.9],
+          [110.00, 0,      440.00, 1.5], [0, 261.63, 392.00, 0.9], [0, 329.63, 329.63, 0.9],
+          [87.31,  0,      349.23, 1.5], [0, 261.63, 440.00, 0.9], [0, 349.23, 523.25, 0.9],
+          [98.00,  0,      392.00, 1.6], [0, 293.66, 329.63, 0.9], [0, 293.66, 293.66, 1.0]
         ]
       },
       {
-        label: '目前天空：靜謐星夜・夢境鋼琴曲',
-        stepMs: 460,
+        label: '目前天空：靜謐星夜・夢境小夜曲',
+        stepMs: 520,
         phrases: [
-          [110.00, 329.63, 440.00, 1.7], [0, 493.88, 0, 1.3], [0, 587.33, 0, 1.4], [0, 440.00, 0, 1.5],
-          [87.31,  261.63, 349.23, 1.7], [0, 440.00, 0, 1.3], [0, 523.25, 0, 1.4], [0, 349.23, 0, 1.5],
-          [98.00,  293.66, 392.00, 1.7], [0, 493.88, 0, 1.3], [0, 440.00, 0, 1.4], [0, 392.00, 0, 1.5],
-          [82.41,  246.94, 329.63, 1.8], [0, 392.00, 0, 1.4], [0, 329.63, 0, 1.6], [0, 293.66, 0, 1.5]
+          [110.00, 220.00, 329.63, 1.9], [0, 261.63, 493.88, 1.5], [0, 329.63, 523.25, 1.6], [0, 261.63, 440.00, 1.7],
+          [87.31,  174.61, 349.23, 1.9], [0, 220.00, 440.00, 1.5], [0, 261.63, 493.88, 1.6], [0, 220.00, 329.63, 1.7],
+          [82.41,  164.81, 246.94, 1.9], [0, 246.94, 329.63, 1.5], [0, 329.63, 392.00, 1.6], [0, 246.94, 293.66, 1.7],
+          [110.00, 220.00, 261.63, 2.0], [0, 261.63, 246.94, 1.6], [0, 220.00, 220.00, 2.2], [0, 0, 0, 1.0]
         ]
       },
       {
-        label: '目前天空：晨光晴空・微風鋼琴曲',
-        stepMs: 380,
+        label: '目前天空：晨光晴空・輕快微風謠',
+        stepMs: 250,
         phrases: [
-          [130.81, 261.63, 392.00, 1.4], [0, 523.25, 0, 1.1], [0, 392.00, 0, 1.2], [0, 329.63, 0, 1.3],
-          [98.00,  246.94, 392.00, 1.4], [0, 493.88, 0, 1.1], [0, 392.00, 0, 1.2], [0, 293.66, 0, 1.3],
-          [110.00, 261.63, 440.00, 1.4], [0, 523.25, 0, 1.1], [0, 440.00, 0, 1.2], [0, 329.63, 0, 1.3],
-          [87.31,  261.63, 349.23, 1.5], [0, 392.00, 0, 1.2], [0, 329.63, 0, 1.6], [0, 261.63, 0, 1.5]
+          [130.81, 261.63, 523.25, 0.8], [0, 392.00, 659.25, 0.7], [0, 329.63, 587.33, 0.7], [0, 392.00, 523.25, 0.8],
+          [98.00,  246.94, 493.88, 0.8], [0, 392.00, 587.33, 0.7], [0, 293.66, 659.25, 0.7], [0, 392.00, 783.99, 0.9],
+          [110.00, 261.63, 659.25, 0.8], [0, 440.00, 523.25, 0.7], [0, 329.63, 587.33, 0.7], [0, 440.00, 659.25, 0.8],
+          [87.31,  261.63, 587.33, 0.8], [0, 349.23, 523.25, 0.7], [130.81, 329.63, 523.25, 1.2], [0, 0, 0, 0.5]
         ]
       }
     ];
@@ -2433,13 +2485,13 @@
       osc.frequency.setValueAtTime(freq, now);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(voiceKind === 'bass' ? 320 : 880, now);
+      filter.frequency.setValueAtTime(voiceKind === 'bass' ? 320 : 920, now);
       filter.Q.setValueAtTime(0.7, now);
 
-      const scaleMap = { bass: 0.065, pad: 0.035, lead: 0.075 };
+      const scaleMap = { bass: 0.068, pad: 0.036, lead: 0.078 };
       const peak = (scaleMap[voiceKind] || 0.06) * vol;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.04);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.035);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(filter);
@@ -2452,6 +2504,7 @@
 
     function playBgmStep() {
       if (!roomAudio.bgmEnabled || (rgState && rgState.inPlay)) return;
+      if (!roomAudio.ctx || roomAudio.ctx.state === 'suspended') return;
       const skyId = (state.skyMode || 0) % 3;
       const bgm = SKY_BGM_DATA[skyId];
       const step = bgm.phrases[roomAudio.bgmStep % bgm.phrases.length];
@@ -2459,10 +2512,10 @@
       if (!step || roomAudio.bgmVol <= 0.01) return;
 
       try {
-        const ctx = ensureRoomAudioCtx();
+        const ctx = roomAudio.ctx;
         const [bassFreq, padFreq, leadFreq, dur] = step;
-        if (bassFreq > 0) playSoftPianoVoice(ctx, bassFreq, dur * 1.5, roomAudio.bgmVol, 'bass');
-        if (padFreq > 0) playSoftPianoVoice(ctx, padFreq, dur * 1.2, roomAudio.bgmVol, 'pad');
+        if (bassFreq > 0) playSoftPianoVoice(ctx, bassFreq, dur * 1.4, roomAudio.bgmVol, 'bass');
+        if (padFreq > 0) playSoftPianoVoice(ctx, padFreq, dur * 1.1, roomAudio.bgmVol, 'pad');
         if (leadFreq > 0) playSoftPianoVoice(ctx, leadFreq, dur, roomAudio.bgmVol, 'lead');
       } catch (e) {}
     }
@@ -2478,6 +2531,17 @@
         roomAudio.bgmTimer = setInterval(playBgmStep, SKY_BGM_DATA[skyId].stepMs);
       }
     }
+
+    // 使用者第一次觸控或點擊任何位置時自動解鎖並播放預設開啟的 BGM
+    function unlockDefaultBgmOnFirstGesture() {
+      if (!roomAudio.bgmEnabled) return;
+      ensureRoomAudioCtx();
+      if (!roomAudio.bgmTimer) {
+        restartBgmTimer();
+      }
+    }
+    window.addEventListener('pointerdown', unlockDefaultBgmOnFirstGesture, { once: true });
+    window.addEventListener('keydown', unlockDefaultBgmOnFirstGesture, { once: true });
 
     function toggleRoomBgm() {
       ensureRoomAudioCtx();
@@ -2701,7 +2765,7 @@
       spots.push({ gx: rug.gx, gy: rug.gy, action: 'stand' });
 
       const sofa = state.extraFurnitures.find(x => x.kind === 'sofa' || x.kind === 'beanbag' || x.kind === 'bearsofa');
-      if (sofa) spots.push({ gx: sofa.gx + 0.9, gy: sofa.gy + 0.8, action: 'sofa' });
+      if (sofa) spots.push({ gx: sofa.gx + 0.85, gy: sofa.gy + 0.85, action: 'sofa' });
 
       const desk = state.furniture.desk;
       spots.push({ gx: Math.min(8.5, desk.gx + 2.2), gy: desk.gy + 1.2, action: 'stand' });
@@ -2814,7 +2878,7 @@
         drawables.push({
           depth: avatar.gx + avatar.gy + 0.15,
           fn: () => {
-            const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.16 : 0);
+            const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.36 : 0);
             drawPixelGirlSprite(pCtx, ap.x, ap.y, state.avatar, animTick, avatar.walkPhase, avatar.sittingSofa);
           }
         });
@@ -2912,7 +2976,7 @@
 
       for (let i = state.extraFurnitures.length - 1; i >= 0; i--) {
         const ef = state.extraFurnitures[i];
-        const span = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 0.9 : 0.5;
+        const span = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 0.85 : 0.5;
         const ep = gToPx(ef.gx + span, ef.gy + span, 0.35);
         const hitR = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 42 : 26;
         if (Math.hypot(px - ep.x, py - ep.y) <= hitR) {
@@ -3026,10 +3090,10 @@
           state.decorPos.rug.gy = Math.max(1.8, Math.min(8.2, Math.round(gNow.gy * 4) / 4));
         } else if (dragDecor === 'window') {
           const gw = pxToG(px, py, state.decorPos.window.gz);
-          state.decorPos.window.gx = Math.max(2.0, Math.min(7.5, Math.round(gw.gx * 2) / 2));
+          state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, Math.round(gw.gx * 2) / 2));
         } else if (dragDecor === 'rightframe') {
           const grf = pxToG(px, py, state.decorPos.rightframe.gz);
-          state.decorPos.rightframe.gx = Math.max(8.3, Math.min(9.6, Math.round(grf.gx * 2) / 2));
+          state.decorPos.rightframe.gx = Math.max(8.1, Math.min(9.1, Math.round(grf.gx * 2) / 2));
         } else if (dragDecor === 'gamewindow') {
           const ggw = pxToG(px, py, state.decorPos.gamewindow.gz);
           state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(ggw.gy * 2) / 2));
@@ -3178,7 +3242,7 @@
       } else if (hit.kind === 'extra') {
         const ef = state.extraFurnitures.find(x => x.uid === hit.uid);
         if (ef && ef.kind === 'bearsofa') {
-          walkAvatarTo(ef.gx + 0.9, ef.gy + 0.8, () => {
+          walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
             avatar.sittingSofa = true;
           });
         } else if (ef && (ef.kind === 'sofa' || ef.kind === 'beanbag')) {
@@ -3306,9 +3370,9 @@
         state.decorPos.rug.gx = Math.max(1.8, Math.min(8.2, Math.round(gx * 4) / 4));
         state.decorPos.rug.gy = Math.max(1.8, Math.min(8.2, Math.round(gy * 4) / 4));
       } else if (selFurnKey === 'window') {
-        state.decorPos.window.gx = Math.max(2.0, Math.min(7.5, Math.round(gx * 2) / 2));
+        state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, Math.round(gx * 2) / 2));
       } else if (selFurnKey === 'rightframe') {
-        state.decorPos.rightframe.gx = Math.max(8.3, Math.min(9.6, Math.round(gx * 2) / 2));
+        state.decorPos.rightframe.gx = Math.max(8.1, Math.min(9.1, Math.round(gx * 2) / 2));
       } else if (selFurnKey === 'gamewindow') {
         state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(gy * 2) / 2));
       } else if (selFurnKey === 'painting') {
@@ -3400,8 +3464,8 @@
       state.decorPos = JSON.parse(JSON.stringify(DEFAULT_DECOR));
       state.extraFurnitures = [
         { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9, gy: 0, rot: 1 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0, gy: 0, rot: 0 },
-        { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 4.0, gy: 5.5, rot: 0 }
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0.2, gy: 0.2, rot: 0 },
+        { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 3.8, gy: 4.5, rot: 0 }
       ];
       avatar.gx = 4.3;
       avatar.gy = 4.2;
@@ -3961,9 +4025,9 @@
     }
 
     /* ==========================================================================
-       12. 三天空主題 4K 音樂節奏小遊戲（中央旋轉光碟＋像素動態小天空＋左右滑動選曲）
+       12. 三天空主題 4K 音樂節奏小遊戲（光碟試聽輪播＋三種不同曲風）
        ========================================================================== */
-    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v9';
+    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v10';
 
     function buildFullSongChart(motifA, motifB, chorusMotif, repeats, includeDoubles = false) {
       const steps = [];
@@ -3993,45 +4057,52 @@
       return steps;
     }
 
+    // 三首曲風完全不同：圓舞曲、深夜小調八音盒、輕快活潑大調
     const RG_SONGS = [
       {
         id: 0,
+        genre: '3/4 柔光圓舞曲',
         name: '暮色星河圓舞曲',
         sub: '01:28 ・ 柔和入門',
         theme: 'twilight',
         bpm: 108,
+        previewNotes: [392.00, 493.88, 523.25, 440.00, 392.00, 329.63],
         stepsSeq: buildFullSongChart(
-          [[0, 523.25], [2, 659.25], [3, 783.99], [1, 659.25], [0, 587.33], [2, 698.46], [3, 880.00], [1, 698.46]],
-          [[0, 440.00], [1, 523.25], [2, 659.25], [3, 783.99], [2, 698.46], [1, 587.33], [0, 493.88], [3, 783.99]],
-          [[3, 1046.50], [2, 880.00], [1, 783.99], [0, 659.25], [2, 880.00], [3, 987.77], [1, 783.99], [0, 659.25]],
+          [[0, 392.00], [2, 493.88], [3, 523.25], [1, 440.00], [0, 392.00], [2, 329.63], [3, 349.23], [1, 440.00]],
+          [[0, 329.63], [1, 392.00], [2, 523.25], [3, 587.33], [2, 523.25], [1, 440.00], [0, 392.00], [3, 493.88]],
+          [[3, 659.25], [2, 587.33], [1, 523.25], [0, 440.00], [2, 523.25], [3, 587.33], [1, 493.88], [0, 392.00]],
           2,
           false
         )
       },
       {
         id: 1,
+        genre: '深夜小調小夜曲',
         name: '靜謐星夜流星曲',
         sub: '01:18 ・ 雙顆同時雙押',
         theme: 'starry',
-        bpm: 122,
+        bpm: 118,
+        previewNotes: [329.63, 493.88, 523.25, 440.00, 349.23, 329.63],
         stepsSeq: buildFullSongChart(
-          [[3, 987.77], [2, 880.00], [1, 783.99], [0, 659.25], [1, 783.99], [3, 1174.66], [2, 987.77], [0, 783.99]],
-          [[0, 587.33], [2, 783.99], [1, 880.00], [3, 1046.50], [2, 987.77], [1, 880.00], [3, 1174.66], [0, 659.25]],
-          [[3, 1318.51], [2, 1174.66], [1, 987.77], [0, 880.00], [1, 783.99], [2, 880.00], [3, 987.77], [1, 1174.66]],
+          [[3, 493.88], [2, 440.00], [1, 392.00], [0, 329.63], [1, 392.00], [3, 587.33], [2, 493.88], [0, 392.00]],
+          [[0, 293.66], [2, 392.00], [1, 440.00], [3, 523.25], [2, 493.88], [1, 440.00], [3, 587.33], [0, 329.63]],
+          [[3, 659.25], [2, 587.33], [1, 493.88], [0, 440.00], [1, 392.00], [2, 440.00], [3, 493.88], [1, 587.33]],
           2,
           true
         )
       },
       {
         id: 2,
+        genre: '輕快跳躍大調快板',
         name: '晨光晴空雲朵謠',
-        sub: '01:22 ・ 輕快鋼琴',
+        sub: '01:12 ・ 輕快鋼琴',
         theme: 'daylight',
-        bpm: 116,
+        bpm: 136,
+        previewNotes: [523.25, 659.25, 587.33, 523.25, 493.88, 587.33, 659.25, 783.99],
         stepsSeq: buildFullSongChart(
-          [[0, 523.25], [1, 587.33], [2, 659.25], [3, 783.99], [2, 659.25], [3, 880.00], [1, 783.99], [0, 659.25]],
-          [[1, 587.33], [2, 698.46], [3, 880.00], [2, 783.99], [0, 523.25], [2, 659.25], [1, 587.33], [3, 523.25]],
-          [[0, 659.25], [1, 783.99], [2, 880.00], [3, 1046.50], [1, 880.00], [2, 783.99], [0, 659.25], [3, 783.99]],
+          [[0, 523.25], [1, 659.25], [2, 587.33], [3, 523.25], [2, 493.88], [3, 587.33], [1, 659.25], [0, 783.99]],
+          [[1, 659.25], [2, 523.25], [3, 587.33], [2, 659.25], [0, 783.99], [2, 659.25], [1, 587.33], [3, 523.25]],
+          [[0, 523.25], [1, 659.25], [2, 783.99], [3, 1046.50], [1, 783.99], [2, 659.25], [0, 587.33], [3, 523.25]],
           2,
           false
         )
@@ -4061,6 +4132,24 @@
         const ctx = ensureRoomAudioCtx();
         playSoftPianoVoice(ctx, freq, voiceKind === 'bass' ? 0.95 : 0.78, voiceKind === 'bass' ? 0.35 : 0.80, voiceKind);
       } catch (e) {}
+    }
+
+    // 切換光碟時即時播放該曲目試聽片段，並同步房間 BGM 曲風
+    let previewTimers = [];
+    function playDiscPreview(songId) {
+      previewTimers.forEach(t => clearTimeout(t));
+      previewTimers = [];
+      const song = RG_SONGS[songId];
+      if (!song) return;
+      const stepDelay = song.theme === 'daylight' ? 150 : (song.theme === 'starry' ? 240 : 210);
+      song.previewNotes.forEach((freq, idx) => {
+        const tm = setTimeout(() => {
+          if (rgState.open && !rgState.inPlay) {
+            playRgTone(freq, song.theme, 'lead');
+          }
+        }, idx * stepDelay);
+        previewTimers.push(tm);
+      });
     }
 
     const rgState = {
@@ -4096,6 +4185,7 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       showRhythmLobby();
+      playDiscPreview(rgState.songId);
     }
 
     function showRhythmLobby() {
@@ -4111,17 +4201,22 @@
 
     function prevLobbySong() {
       rgState.songId = (rgState.songId + RG_SONGS.length - 1) % RG_SONGS.length;
+      switchSkyAndBgm(rgState.songId);
       updateDiscLobbyInfo();
+      playDiscPreview(rgState.songId);
     }
 
     function nextLobbySong() {
       rgState.songId = (rgState.songId + 1) % RG_SONGS.length;
+      switchSkyAndBgm(rgState.songId);
       updateDiscLobbyInfo();
+      playDiscPreview(rgState.songId);
     }
 
     function updateDiscLobbyInfo() {
       const s = RG_SONGS[rgState.songId];
       const rec = rgRecords[s.id] || { best: 0, rank: '' };
+      document.getElementById('rg-disc-genre').textContent = s.genre;
       document.getElementById('rg-disc-title').textContent = s.name;
       document.getElementById('rg-disc-sub').textContent = s.sub;
       document.getElementById('rg-disc-score').textContent = String(rec.best).padStart(6, '0');
@@ -4133,7 +4228,6 @@
       ).join('');
     }
 
-    // 繪製光碟中央的動態像素小天空（無 emoji）
     function renderDiscSkyPreview() {
       const dc = document.getElementById('disc-sky-canvas');
       if (!dc) return;
@@ -4164,7 +4258,6 @@
       }
     }
 
-    // 左右滑動手勢支援
     let discTouchStartX = 0;
     const discArea = document.getElementById('rg-disc-swipe-area');
     if (discArea) {
@@ -4184,6 +4277,8 @@
     }
 
     function enterRhythmPlay() {
+      previewTimers.forEach(t => clearTimeout(t));
+      previewTimers = [];
       rgState.inPlay = true;
       document.getElementById('rg-lobby-view').classList.add('hidden');
       document.getElementById('rg-lobby-view').classList.remove('flex');
@@ -4195,9 +4290,12 @@
 
     function backToRhythmLobby() {
       showRhythmLobby();
+      playDiscPreview(rgState.songId);
     }
 
     function closeRhythmGame() {
+      previewTimers.forEach(t => clearTimeout(t));
+      previewTimers = [];
       rgState.open = false;
       rgState.inPlay = false;
       rgState.playing = false;
@@ -4205,6 +4303,7 @@
       const modal = document.getElementById('modal-rhythm');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      if (roomAudio.bgmEnabled) restartBgmTimer();
     }
 
     function prepareRhythmSong(id) {
@@ -4301,7 +4400,7 @@
 
       if (target && minDiff <= 0.24) {
         target.hit = true;
-        playRgTone(target.freq * 0.5, song.theme, 'lead');
+        playRgTone(target.freq, song.theme, 'lead');
         rgState.combo++;
         if (minDiff <= 0.11) {
           rgState.perf++;
@@ -4448,17 +4547,18 @@
         rgState.lastTs = now;
         rgState.songTime += dt;
 
-        // 演奏中持續播放柔和鋼琴旋律與低音和弦
         const beatSec = 60 / song.bpm;
         const curBeat = Math.floor(rgState.songTime / beatSec);
         if (curBeat >= 0 && curBeat !== rgState.lastBeatPlayed && curBeat < song.stepsSeq.length) {
           rgState.lastBeatPlayed = curBeat;
           const stepNotes = song.stepsSeq[curBeat];
           if (stepNotes && stepNotes[0]) {
-            playRgTone(stepNotes[0].freq * 0.5, theme, 'pad');
+            playRgTone(stepNotes[0].freq, theme, 'pad');
           }
           if (curBeat % 2 === 0) {
-            const chordRoots = [130.81, 110.00, 87.31, 98.00];
+            const chordRoots = theme === 'starry'
+              ? [110.00, 87.31, 82.41, 110.00]
+              : [130.81, 98.00, 110.00, 87.31];
             const root = chordRoots[Math.floor(curBeat / 4) % chordRoots.length];
             playRgTone(root, theme, 'bass');
           }
