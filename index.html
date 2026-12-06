@@ -954,7 +954,7 @@
       window:     { gx: 6.4, gz: 3.1, name: '右牆星河大窗戶' },
       gamewindow: { gy: 1.2, gz: 3.5, name: '星穹音遊圓小窗' },
       painting:   { gy: 7.8, gz: 3.2, name: '左牆雕花大相框' },
-      rightframe: { gx: 8.8, gz: 2.8, name: '右牆雕花畫框' }
+      rightframe: { gx: 9.2, gz: 2.8, name: '右牆雕花畫框' }
     };
 
     const STICKER_CATALOG = [
@@ -981,12 +981,12 @@
     const defaultState = {
       avatar: { ...DEFAULT_AVATAR },
       character: {
-        name: '可可亞',
+        name: '榛葉',
         title: 'Cocoa / 星辰夢境少女',
-        skill: '上古星象與殘卷破譯',
-        likes: '黑絲帶蛋糕裙、垂耳小兔熊、生巧克力',
+        skill: '星象與殘卷破譯',
+        likes: '黑絲帶蛋糕裙、小熊、生巧克力',
         quote: '「抱著軟綿綿的小熊在蕾絲被窩裡睡著的話，就能順著星光夢見另一個世界喔……」',
-        story: '穿著三層蛋糕荷葉邊黑緞帶洛麗塔洋裝、髮間別著星辰珠鍊白緞帶的少女。最喜歡窩在煙燻粉棕與奶油草莓粉交織的小屋裡翻看古書與吃生巧克力。',
+        story: '穿著三層蛋糕荷葉邊黑緞帶洛麗塔洋裝、髮間別著星辰珠鍊白緞帶的少女。最喜歡窩在粉棕與奶油草莓粉交織的小屋裡翻看古書與吃生巧克力。',
         portraitUrl: ''
       },
       wallpaperType: 'argyle',
@@ -1425,7 +1425,7 @@
 
     function drawRightWallFrame() {
       const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
-      const gxCenter = Math.max(8.1, Math.min(9.1, rf.gx));
+      const gxCenter = Math.max(1.0, Math.min(9.2, rf.gx));
       const gzCenter = Math.max(2.3, Math.min(3.7, rf.gz));
       const pTL = gToPx(gxCenter - 0.72, 0.05, gzCenter + 0.68);
       const pTR = gToPx(gxCenter + 0.72, 0.05, gzCenter + 0.68);
@@ -2971,7 +2971,7 @@
         drawables.push({
           depth: avatar.gx + avatar.gy + 0.15,
           fn: () => {
-            const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.36 : 0);
+            const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.56 : 0);
             drawPixelGirlSprite(pCtx, ap.x, ap.y, state.avatar, animTick, avatar.walkPhase, avatar.sittingSofa);
           }
         });
@@ -3186,7 +3186,7 @@
           state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, Math.round(gw.gx * 2) / 2));
         } else if (dragDecor === 'rightframe') {
           const grf = pxToG(px, py, state.decorPos.rightframe.gz);
-          state.decorPos.rightframe.gx = Math.max(8.1, Math.min(9.1, Math.round(grf.gx * 2) / 2));
+          state.decorPos.rightframe.gx = Math.max(1.0, Math.min(9.2, Math.round(grf.gx * 2) / 2));
         } else if (dragDecor === 'gamewindow') {
           const ggw = pxToG(px, py, state.decorPos.gamewindow.gz);
           state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(ggw.gy * 2) / 2));
@@ -3465,7 +3465,7 @@
       } else if (selFurnKey === 'window') {
         state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, Math.round(gx * 2) / 2));
       } else if (selFurnKey === 'rightframe') {
-        state.decorPos.rightframe.gx = Math.max(8.1, Math.min(9.1, Math.round(gx * 2) / 2));
+        state.decorPos.rightframe.gx = Math.max(1.0, Math.min(9.2, Math.round(gx * 2) / 2));
       } else if (selFurnKey === 'gamewindow') {
         state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(gy * 2) / 2));
       } else if (selFurnKey === 'painting') {
