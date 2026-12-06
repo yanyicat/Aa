@@ -3125,7 +3125,6 @@
     let dragDecor = null;
 
     vCanvas.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary) return;
       markUserActivity();
       pointerDown = true;
       startClient = { x: e.clientX, y: e.clientY };
@@ -3211,7 +3210,7 @@
         return;
       }
 
-      if (pointerDown && pinchStartDist === 0 && e.isPrimary) {
+      if (pointerDown) {
         const dx = e.clientX - startClient.x;
         const dy = e.clientY - startClient.y;
         movedDist = Math.hypot(dx, dy);
@@ -3242,49 +3241,23 @@
       zoomView(e.deltaY < 0 ? 0.15 : -0.15);
     }, { passive: false });
 
-let pinchStartOffset = { x: 0, y: 0 };
-    let pinchStartCenter = { x: 0, y: 0 };
-
     vCanvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 2) {
-        pointerDown = false; // 雙指一放上去立刻取消單指拖曳
-        const rect = vCanvas.getBoundingClientRect();
         pinchStartDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
-        pinchStartScale = view.scale;
-        pinchStartOffset = { x: view.offsetX, y: view.offsetY };
-        pinchStartCenter = {
-          x: (e.touches[0].clientX + e.touches[1].clientX) * 0.5 - rect.left,
-          y: (e.touches[0].clientY + e.touches[1].clientY) * 0.5 - rect.top
-        };
+        pinchStartScale = view.targetScale;
       }
     }, { passive: true });
 
     vCanvas.addEventListener('touchmove', (e) => {
       if (e.touches.length === 2 && pinchStartDist > 0) {
-        const rect = vCanvas.getBoundingClientRect();
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
-        const cx = (e.touches[0].clientX + e.touches[1].clientX) * 0.5 - rect.left;
-        const cy = (e.touches[0].clientY + e.touches[1].clientY) * 0.5 - rect.top;
-
-        const nextScale = Math.max(0.55, Math.min(2.8, pinchStartScale * (dist / pinchStartDist)));
-        const ratio = nextScale / pinchStartScale;
-
-        // 鎖定雙指中心點，縮放時不會再往旁邊飛走或閃跳
-        view.scale = view.targetScale = nextScale;
-        view.offsetX = view.targetOffsetX = cx - (pinchStartCenter.x - pinchStartOffset.x) * ratio;
-        view.offsetY = view.targetOffsetY = cy - (pinchStartCenter.y - pinchStartOffset.y) * ratio;
-      }
-    }, { passive: true });
-
-    vCanvas.addEventListener('touchend', (e) => {
-      if (e.touches.length < 2) {
-        pinchStartDist = 0;
+        view.targetScale = Math.max(0.55, Math.min(2.8, pinchStartScale * (dist / pinchStartDist)));
       }
     }, { passive: true });
 
