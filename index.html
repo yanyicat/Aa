@@ -2818,32 +2818,39 @@
       onArrive: null
     };
 
-    const view = { scale: 1.1, offsetX: 0, offsetY: 0 };
-    let isFurnMode = false;
-    let isStickerMode = false;
-    let selFurnKey = null;
-    let selStickerUid = null;
+// 將原本的 view 改成：
+const view = {
+  scale: 1.1,
+  offsetX: 0,
+  offsetY: 0,
+  targetScale: 1.1,
+  targetOffsetX: 0,
+  targetOffsetY: 0
+};
 
-    function fitViewToScreen() {
-      const sw = window.innerWidth;
-      const sh = window.innerHeight;
-      vCanvas.width = sw;
-      vCanvas.height = sh;
-      view.scale = Math.max(0.68, Math.min(sw / 520, sh / 660));
-      view.offsetX = Math.round((sw - PIX_W * view.scale) * 0.5);
-      view.offsetY = Math.round((sh - PIX_H * view.scale) * 0.5 - 10);
-    }
+function fitViewToScreen() {
+  const sw = window.innerWidth;
+  const sh = window.innerHeight;
+  vCanvas.width = sw;
+  vCanvas.height = sh;
+  const s = Math.max(0.68, Math.min(sw / 520, sh / 660));
+  const ox = (sw - PIX_W * s) * 0.5;
+  const oy = (sh - PIX_H * s) * 0.5 - 10;
+  view.scale = view.targetScale = s;
+  view.offsetX = view.targetOffsetX = ox;
+  view.offsetY = view.targetOffsetY = oy;
+}
 
-    function resetView() { fitViewToScreen(); }
-    function zoomView(delta) {
-      const cx = vCanvas.width * 0.5;
-      const cy = vCanvas.height * 0.5;
-      const prev = view.scale;
-      view.scale = Math.max(0.55, Math.min(2.8, view.scale + delta));
-      const ratio = view.scale / prev;
-      view.offsetX = Math.round(cx - (cx - view.offsetX) * ratio);
-      view.offsetY = Math.round(cy - (cy - view.offsetY) * ratio);
-    }
+function zoomView(delta) {
+  const cx = vCanvas.width * 0.5;
+  const cy = vCanvas.height * 0.5;
+  const prev = view.targetScale;
+  const next = Math.max(0.55, Math.min(2.8, prev + delta));
+  const ratio = next / prev;
+  view.targetScale = next;
+  view.targetOffsetX = cx - (cx - view.targetOffsetX) * ratio;
+  view.targetOffsetY = cy - (cy - view.targetOffsetY) * ratio;
+}
 
     function markUserActivity() {
       nextAutoIdleTick = animTick + 600;
@@ -2878,6 +2885,10 @@
     function renderLoop() {
       animTick++;
 
+      view.scale += (view.targetScale - view.scale) * 0.28;
+      view.offsetX += (view.targetOffsetX - view.offsetX) * 0.28;
+      view.offsetY += (view.targetOffsetY - view.offsetY) * 0.28;
+      
       if (animTick >= nextAutoIdleTick && !avatar.walking) {
         nextAutoIdleTick = animTick + 600;
         runIdleRoutine();
