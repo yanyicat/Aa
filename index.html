@@ -196,28 +196,28 @@
 
   <!-- 左上角純圖示控制列 -->
   <div class="fixed top-3 left-3 z-30 flex flex-wrap items-center gap-1.5 max-w-[94vw]" style="padding-top: env(safe-area-inset-top);">
-    <button onclick="openModal('modal-wallpaper')" class="px-btn" aria-label="壁紙裝潢">
+    <button onclick="openModal('modal-wallpaper')" data-owner-only class="px-btn" aria-label="壁紙裝潢">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="2" y="4" width="4" height="5" fill="#F29EB0"/><rect x="10" y="4" width="4" height="5" fill="#F29EB0"/>
         <rect x="6" y="5" width="4" height="4" fill="#D96B84"/><rect x="4" y="9" width="2" height="4" fill="#F29EB0"/>
         <rect x="10" y="9" width="2" height="4" fill="#F29EB0"/><path d="M2 4h4v5H2zm8 0h4v5h-4zM6 5h4v4H6z" fill="none" stroke="#4A3533" stroke-width="1"/>
       </svg>
     </button>
-    <button id="btn-furn-mode" onclick="toggleFurnDrawer()" class="px-btn" aria-label="方格傢俱佈置">
+    <button id="btn-furn-mode" onclick="toggleFurnDrawer()" data-owner-only class="px-btn" aria-label="方格傢俱佈置">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="3" y="4" width="10" height="5" fill="#C9A39E"/><rect x="2" y="7" width="12" height="5" fill="#BFA9A6"/>
         <rect x="4" y="12" width="2" height="2" fill="#4A3533"/><rect x="10" y="12" width="2" height="2" fill="#4A3533"/>
         <path d="M3 4h10v3H3zM2 7h12v5H2z" fill="none" stroke="#4A3533" stroke-width="1"/>
       </svg>
     </button>
-    <button id="btn-sticker-mode" onclick="toggleStickerDrawer()" class="px-btn" aria-label="手繪小物貼紙箱">
+    <button id="btn-sticker-mode" onclick="toggleStickerDrawer()" data-owner-only class="px-btn" aria-label="手繪小物貼紙箱">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="3" y="3" width="10" height="10" rx="2" fill="#EBC8C4" stroke="#4A3533" stroke-width="1.2"/>
         <rect x="5" y="5" width="2" height="2" fill="#D96B84"/><rect x="9" y="5" width="2" height="2" fill="#F7D275"/>
         <rect x="5" y="9" width="2" height="2" fill="#8BA888"/><rect x="10" y="9" width="2" height="2" fill="#FEF2F1"/>
       </svg>
     </button>
-    <button onclick="openModal('modal-avatar')" class="px-btn" aria-label="OC 像素小人外觀工作室">
+    <button onclick="openModal('modal-avatar')" data-owner-only class="px-btn" aria-label="OC 像素小人外觀工作室">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="4" y="2" width="8" height="4" fill="#6E4743"/><rect x="3" y="4" width="2" height="8" fill="#6E4743"/>
         <rect x="11" y="4" width="2" height="8" fill="#6E4743"/><rect x="5" y="5" width="6" height="5" fill="#FCE5DC"/>
@@ -225,6 +225,7 @@
         <rect x="4" y="10" width="8" height="4" fill="#FEF2F1" stroke="#4A3533" stroke-width="1"/>
       </svg>
     </button>
+    <button onclick="exportRoomSnapshotJSON()" data-owner-only class="px-btn w-auto px-2.5 text-[11px] font-bold text-[#4A3533]" aria-label="匯出房間快照 JSON" title="匯出房間快照 JSON（部署用）">匯出快照</button>
     <button id="btn-audio-modal" onclick="openModal('modal-audio')" class="px-btn is-on" aria-label="背景音樂與白噪音">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="6" y="3" width="6" height="2" fill="#4A3533"/>
@@ -535,7 +536,7 @@
             </div>
           </div>
         </div>
-        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div data-owner-only class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold text-[#987470]">小屋存檔備份（自動儲存於本機）：</span>
           <div class="flex items-center gap-2">
             <button onclick="exportBackupJSON()" class="px-action bg-[#FEF2F1] font-bold px-3 py-1 text-xs">匯出 JSON 備份</button>
@@ -560,7 +561,7 @@
         <button onclick="closeModal('modal-ancient')" class="w-8 h-8 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] font-bold">✕</button>
       </div>
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-        <div class="bg-[#FFF9F8] border-2 border-[#987470] rounded-2xl p-3.5 space-y-2">
+        <div data-owner-only class="bg-[#FFF9F8] border-2 border-[#987470] rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold">上傳自繪書本封面放進書櫃展示（最多 3 本）：</span>
             <label class="px-action bg-[#FEF2F1] font-bold px-3 py-1 text-xs cursor-pointer">
@@ -571,7 +572,7 @@
           <div id="custom-books-row" class="flex items-center gap-2 overflow-x-auto"></div>
         </div>
 
-        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-2.5">
+        <div data-owner-only class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-2.5">
           <h3 class="text-xs font-bold text-[#4A3533]">新增古文破譯筆記</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input type="text" id="anc-source" placeholder="典籍出處 (例：《星夜夢華錄》)" class="px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
@@ -602,7 +603,7 @@
         <button onclick="closeModal('modal-worlds')" class="w-8 h-8 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] font-bold">✕</button>
       </div>
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-2.5">
+        <div data-owner-only class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-2.5">
           <h3 class="text-xs font-bold">登錄她在睡夢中抵達的新世界</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input type="text" id="w-name" placeholder="世界名稱 (例：琉璃鐘樓之城)" class="px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
@@ -653,7 +654,7 @@
         <h3 class="text-base font-bold text-[#4A3533]">棕色小熊造型衣櫃（可上傳自繪小熊 PNG）</h3>
         <button onclick="closeModal('modal-bear')" class="font-bold text-lg text-[#987470]">✕</button>
       </div>
-      <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-xl p-3 flex items-center justify-between gap-2">
+      <div data-owner-only class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-xl p-3 flex items-center justify-between gap-2">
         <span class="text-xs font-bold">上傳透明底小熊圖片：</span>
         <label class="px-action bg-[#FEF2F1] font-bold px-3 py-1.5 text-xs cursor-pointer">
           <span>+ 上傳新小熊</span>
@@ -862,7 +863,11 @@
     /* ==========================================================================
        1. 2 倍超精細 2:1 等角點陣網格系統 (540×880 離屏畫布)
        ========================================================================== */
-    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v22';
+    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v23';
+    const urlParams = new URLSearchParams(window.location.search);
+    const IS_OWNER = urlParams.get('mode') === 'owner';
+    // 部署時把「匯出快照」下載的 room-snapshot.json 內容貼到這裡，訪客就會看到你的最新房間
+    const EMBEDDED_ROOM_SNAPSHOT = null;
     const PIX_W = 540;
     const PIX_H = 880;
 
@@ -883,6 +888,21 @@
     const WALL_GZ = 5.2;
 
     let lastCursorGrid = { gx: 4.5, gy: 5.0 };
+
+    // 房間內緩慢漂浮的微塵星光點
+    const dustMotes = Array.from({ length: 16 }, (_, i) => ({
+      x: 110 + ((i * 53) % 320),
+      y: 260 + ((i * 47) % 340),
+      speedY: 0.14 + (i % 4) * 0.05,
+      driftX: ((i % 2 === 0) ? 1 : -1) * (0.08 + (i % 3) * 0.04),
+      phase: i * 1.1
+    }));
+
+    // 角色頭頂冒出的情緒/互動小泡泡
+    let speechBubble = null;
+    function spawnBubble(gx, gy, gz, kind) {
+      speechBubble = { gx, gy, gz, kind, life: 1.0 };
+    }
 
     function gToPx(gx, gy, gz = 0) {
       return {
@@ -1040,9 +1060,14 @@
 
     function loadState() {
       try {
-        const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
-        if (raw) {
-          const p = JSON.parse(raw);
+        let p = null;
+        if (!IS_OWNER && EMBEDDED_ROOM_SNAPSHOT) {
+          p = EMBEDDED_ROOM_SNAPSHOT;
+        } else if (IS_OWNER) {
+          const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+          if (raw) p = JSON.parse(raw);
+        }
+        if (p) {
           const mergedFurn = JSON.parse(JSON.stringify(DEFAULT_FURN));
           if (p.furniture) {
             Object.keys(mergedFurn).forEach(k => {
@@ -1069,9 +1094,54 @@
     }
 
     function saveState() {
+      if (!IS_OWNER) return;
       try {
         if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function applyVisitorLocks() {
+      if (IS_OWNER) return;
+      document.querySelectorAll('[data-owner-only], #drawer-furn, #drawer-stickers, #btn-clear-sprite, #btn-del-extra-furn').forEach(el => {
+        el.classList.add('hidden');
+      });
+      document.querySelectorAll('input[type="file"]').forEach(el => {
+        const target = el.closest('label') || el;
+        target.classList.add('hidden');
+      });
+      // 角色手札表單設為唯讀
+      ['oc-name', 'oc-title', 'oc-skill', 'oc-likes', 'oc-quote', 'oc-story'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.readOnly = true;
+      });
+    }
+
+    function exportRoomSnapshotJSON() {
+      if (!IS_OWNER) return;
+      const snapshot = {
+        avatar: state.avatar,
+        character: state.character,
+        wallpaperType: state.wallpaperType,
+        customWallpaperUrl: state.customWallpaperUrl,
+        skyMode: state.skyMode,
+        lampMode: state.lampMode,
+        selectedBearId: state.selectedBearId,
+        customBears: state.customBears,
+        customBooks: state.customBooks,
+        frameArts: state.frameArts,
+        furniture: state.furniture,
+        decorPos: state.decorPos,
+        extraFurnitures: state.extraFurnitures,
+        placedStickers: state.placedStickers,
+        ancientNotes: state.ancientNotes,
+        dreamWorlds: state.dreamWorlds
+      };
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.download = 'room-snapshot.json';
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     function readAndCompressImage(file, maxSide, cb) {
@@ -1208,7 +1278,7 @@
     }
 
     /* ==========================================================================
-       3. 建築外殼
+       3. 建築外殼（含窗外雲朵/星夜微動、窗簾擺動、微塵光點與情緒泡泡）
        ========================================================================== */
     const skyThemes = [
       { top: '#433863', mid: '#A87992', bot: '#F3BFA8', tint: null },
@@ -1216,8 +1286,8 @@
       { top: '#8EC5FC', mid: '#CBE4FF', bot: '#FFF8F4', tint: 'rgba(255, 248, 232, 0.10)' }
     ];
     const lampThemes = [
-      { glow: 'rgba(255, 222, 138, 0.46)', tint: null },
-      { glow: 'rgba(255, 168, 194, 0.50)', tint: 'rgba(255, 175, 200, 0.12)' },
+      { glow: 'rgba(255, 222, 138, 0.48)', tint: null },
+      { glow: 'rgba(255, 168, 194, 0.52)', tint: 'rgba(255, 175, 200, 0.12)' },
       { glow: 'rgba(170, 190, 255, 0.20)', tint: 'rgba(30, 20, 44, 0.34)' }
     ];
 
@@ -1528,8 +1598,8 @@
           else if (dy > h * 0.68) col = sky.bot;
 
           if (state.skyMode === 2) {
-            const c1x = ((animTick * 0.16) % (w + 32)) - 16;
-            const c2x = (((animTick * 0.10) + 36) % (w + 32)) - 16;
+            const c1x = ((animTick * 0.22) % (w + 32)) - 16;
+            const c2x = (((animTick * 0.14) + 38) % (w + 32)) - 16;
             if ((Math.hypot((dx - c1x) / 11, (dy - h * 0.28) / 4.4) <= 1.0) ||
                 (Math.hypot((dx - c2x) / 9, (dy - h * 0.45) / 3.8) <= 1.0)) {
               col = PAL.pureWhite;
@@ -1560,18 +1630,57 @@
       pxRect(rodL.x - 2, rodL.y - 4, 4, 6, PAL.gold);
       pxRect(rodR.x, rodR.y - 4, 4, 6, PAL.gold);
 
+      // 左右窗簾隨微風輕擺
+      const breeze = Math.round(Math.sin(animTick * 0.04) * 3);
       for (let dy = 0; dy <= h + 10; dy += 2) {
+        const swayFactor = dy / Math.max(1, h + 10);
+        const windShift = Math.round(breeze * swayFactor);
         const pinch = Math.abs(dy - h * 0.55) < 8 ? -6 : (dy > h * 0.62 ? 4 : 0);
         const lw = Math.max(8, 18 + pinch);
         for (let dx = -4; dx < lw; dx += 2) {
           const col = (dx === -4 || dx >= lw - 2 || dy >= h + 10) ? PAL.outline : ((dx % 6 === 0) ? PAL.blush : PAL.pureWhite);
-          pxRect(pTL.x + dx, pTL.y - 4 + Math.round(dx * 0.5) + dy, 2, 2, col);
+          pxRect(pTL.x + dx + windShift, pTL.y - 4 + Math.round(dx * 0.5) + dy, 2, 2, col);
         }
         const rw = Math.max(8, 18 + pinch);
         for (let dx = -rw + 2; dx <= 4; dx += 2) {
           const col = (dx <= -rw + 2 || dx === 4 || dy >= h + 10) ? PAL.outline : ((Math.abs(dx) % 6 === 0) ? PAL.blush : PAL.pureWhite);
-          pxRect(pTR.x + dx, pTR.y - 4 + Math.round(dx * 0.5) + dy, 2, 2, col);
+          pxRect(pTR.x + dx + windShift, pTR.y - 4 + Math.round(dx * 0.5) + dy, 2, 2, col);
         }
+      }
+    }
+
+    function drawSpeechBubble() {
+      if (!speechBubble) return;
+      speechBubble.life -= 0.012;
+      if (speechBubble.life <= 0) {
+        speechBubble = null;
+        return;
+      }
+      const p = gToPx(speechBubble.gx, speechBubble.gy, speechBubble.gz);
+      const bob = Math.round(Math.sin(animTick * 0.12) * 3);
+      const bx = p.x;
+      const by = p.y - 78 + bob;
+
+      pxRect(bx - 12, by - 12, 24, 18, PAL.outline);
+      pxRect(bx - 10, by - 10, 20, 14, PAL.pureWhite);
+      pxRect(bx - 2,  by + 6,  4,  4, PAL.outline);
+      pxRect(bx,      by + 6,  2,  2, PAL.pureWhite);
+
+      if (speechBubble.kind === 'heart') {
+        pxRect(bx - 4, by - 5, 3, 3, '#E57A93');
+        pxRect(bx + 1, by - 5, 3, 3, '#E57A93');
+        pxRect(bx - 3, by - 2, 6, 2, '#E57A93');
+        pxRect(bx - 1, by,     2, 2, '#E57A93');
+      } else if (speechBubble.kind === 'note') {
+        pxRect(bx - 2, by - 6, 4, 2, PAL.mocha);
+        pxRect(bx - 2, by - 6, 2, 6, PAL.mocha);
+        pxRect(bx + 2, by - 6, 2, 5, PAL.mocha);
+        pxRect(bx - 4, by - 1, 3, 3, '#D96B84');
+        pxRect(bx + 1, by - 2, 3, 3, PAL.goldDark);
+      } else {
+        pxRect(bx - 5, by - 4, 2, 2, PAL.milktea);
+        pxRect(bx - 1, by - 4, 2, 2, PAL.milktea);
+        pxRect(bx + 3, by - 4, 2, 2, PAL.milktea);
       }
     }
 
@@ -1678,11 +1787,11 @@
       const lp = gToPx(gx + 0.45, gy + 0.45, topZ);
       const lTheme = lampThemes[state.lampMode || 0];
       pCtx.save();
-      const grad = pCtx.createRadialGradient(lp.x, lp.y - 24, 2, lp.x, lp.y - 20, 52);
+      const grad = pCtx.createRadialGradient(lp.x, lp.y - 24, 2, lp.x, lp.y - 20, 62);
       grad.addColorStop(0, lTheme.glow);
       grad.addColorStop(1, 'rgba(255,222,138,0)');
       pCtx.fillStyle = grad;
-      pCtx.fillRect(lp.x - 52, lp.y - 72, 104, 104);
+      pCtx.fillRect(lp.x - 62, lp.y - 82, 124, 124);
       pCtx.restore();
 
       pxRect(lp.x - 4, lp.y - 4, 10, 4, PAL.goldDark);
@@ -2010,7 +2119,7 @@
     }
 
     /* ==========================================================================
-       5. 22×26 迷你日系 Q 版點陣小人渲染器（坐姿上移 3 像素）
+       5. 22×26 迷你日系 Q 版點陣小人渲染器
        ========================================================================== */
     function shadeHex(hex, amt) {
       let c = hex.replace('#', '');
@@ -2271,7 +2380,7 @@
         if (im) {
           const sc = av.customSitScale || 1.0;
           const bob = (Math.floor(tick / 32) % 2) * 2;
-          drawImageContain(ctx, im, cx, footY + 10 - bob, Math.round(80 * sc), Math.round(96 * sc));
+          drawImageContain(ctx, im, cx, footY + 3 - bob, Math.round(80 * sc), Math.round(96 * sc));
           return;
         }
       }
@@ -2381,7 +2490,7 @@
         p(-1, -6, 2, 2, '#D9536F');
       } else if (key === 'lacebow') {
         p(-7, -4, 6, 8, PAL.outline); p(-6, -3, 5, 6, '#F29EB0');
-        p(1, -4, 6, 8, PAL.outline); p(1, -3, 5, 6, '#F29EB0');
+        p(1, -4, 6, 8, PAL.outline); p(1, -3, 5, 6, PAL.pureWhite);
         p(-6, 2, 5, 1, PAL.pureWhite); p(1, 2, 5, 1, PAL.pureWhite);
         p(-2, -3, 4, 6, '#6D4E4B');
       }
@@ -2398,7 +2507,7 @@
     }
 
     /* ==========================================================================
-       7. 完整多段落鋼琴樂曲庫
+       7. 完整多段落鋼琴樂曲庫與檯燈「咔噠」特效音
        ========================================================================== */
     const roomAudio = {
       ctx: null,
@@ -2505,51 +2614,51 @@
       }
       return roomAudio.ctx;
     }
-function playLampClickSfx() {
-  try {
-    const ctx = ensureRoomAudioCtx();
-    const now = ctx.currentTime;
 
-    // 1. 短促機械觸點高頻脈衝
-    const osc = ctx.createOscillator();
-    const oscGain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(1450, now);
-    osc.frequency.exponentialRampToValueAtTime(280, now + 0.018);
+    function playLampClickSfx() {
+      try {
+        const ctx = ensureRoomAudioCtx();
+        const now = ctx.currentTime;
 
-    oscGain.gain.setValueAtTime(0.001, now);
-    oscGain.gain.linearRampToValueAtTime(0.16, now + 0.002);
-    oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1450, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.018);
 
-    osc.connect(oscGain);
-    oscGain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.025);
+        oscGain.gain.setValueAtTime(0.001, now);
+        oscGain.gain.linearRampToValueAtTime(0.16, now + 0.002);
+        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
 
-    // 2. 微量高通濾波顆粒聲，增添開關質感
-    const len = Math.floor(ctx.sampleRate * 0.02);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.004));
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.025);
+
+        const len = Math.floor(ctx.sampleRate * 0.02);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.004));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1200, now);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.14, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
+
+        noise.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+      } catch (e) {}
     }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buf;
 
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.setValueAtTime(1200, now);
-
-    const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.14, now);
-    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
-
-    noise.connect(hp);
-    hp.connect(nGain);
-    nGain.connect(ctx.destination);
-    noise.start(now);
-  } catch (e) {}
-}
     function playSoftPianoVoice(ctx, freq, duration, vol, voiceKind = 'lead') {
       if (!freq || vol <= 0.001) return;
       const now = ctx.currentTime;
@@ -2830,10 +2939,11 @@ function playLampClickSfx() {
     }
 
     /* ==========================================================================
-       8. 主渲染迴圈
+       8. 主渲染迴圈（穩定無跳動縮放＋微塵光點＋情緒泡泡）
        ========================================================================== */
     let animTick = 0;
     let nextAutoIdleTick = 600;
+    let userPannedOrZoomed = false;
 
     const avatar = {
       gx: 4.3, gy: 4.2,
@@ -2848,10 +2958,7 @@ function playLampClickSfx() {
     const view = {
       scale: 1.1,
       offsetX: 0,
-      offsetY: 0,
-      targetScale: 1.1,
-      targetOffsetX: 0,
-      targetOffsetY: 0
+      offsetY: 0
     };
 
     function fitViewToScreen() {
@@ -2859,24 +2966,30 @@ function playLampClickSfx() {
       const sh = window.innerHeight;
       vCanvas.width = sw;
       vCanvas.height = sh;
+      if (userPannedOrZoomed) return;
       const s = Math.max(0.68, Math.min(sw / 520, sh / 660));
-      const ox = (sw - PIX_W * s) * 0.5;
-      const oy = (sh - PIX_H * s) * 0.5 - 10;
-      view.scale = view.targetScale = s;
-      view.offsetX = view.targetOffsetX = ox;
-      view.offsetY = view.targetOffsetY = oy;
+      view.scale = s;
+      view.offsetX = (sw - PIX_W * s) * 0.5;
+      view.offsetY = (sh - PIX_H * s) * 0.5 - 10;
     }
 
-    function resetView() { fitViewToScreen(); }
-    function zoomView(delta) {
-      const cx = vCanvas.width * 0.5;
-      const cy = vCanvas.height * 0.5;
-      const prev = view.targetScale;
+    function resetView() {
+      userPannedOrZoomed = false;
+      fitViewToScreen();
+    }
+
+    function zoomViewAt(delta, anchorX, anchorY) {
+      userPannedOrZoomed = true;
+      const prev = view.scale;
       const next = Math.max(0.55, Math.min(2.8, prev + delta));
       const ratio = next / prev;
-      view.targetScale = next;
-      view.targetOffsetX = cx - (cx - view.targetOffsetX) * ratio;
-      view.targetOffsetY = cy - (cy - view.targetOffsetY) * ratio;
+      view.scale = next;
+      view.offsetX = anchorX - (anchorX - view.offsetX) * ratio;
+      view.offsetY = anchorY - (anchorY - view.offsetY) * ratio;
+    }
+
+    function zoomView(delta) {
+      zoomViewAt(delta, vCanvas.width * 0.5, vCanvas.height * 0.5);
     }
 
     function markUserActivity() {
@@ -2889,16 +3002,16 @@ function playLampClickSfx() {
 
       const spots = [];
       const rug = state.decorPos.rug || DEFAULT_DECOR.rug;
-      spots.push({ gx: rug.gx, gy: rug.gy, action: 'stand' });
+      spots.push({ gx: rug.gx, gy: rug.gy, action: 'stand', bubble: 'note' });
 
       const sofa = state.extraFurnitures.find(x => x.kind === 'sofa' || x.kind === 'beanbag' || x.kind === 'bearsofa');
-      if (sofa) spots.push({ gx: sofa.gx + 0.85, gy: sofa.gy + 0.85, action: 'sofa' });
+      if (sofa) spots.push({ gx: sofa.gx + 0.85, gy: sofa.gy + 0.85, action: 'sofa', bubble: 'heart' });
 
       const desk = state.furniture.desk;
-      spots.push({ gx: Math.min(8.5, desk.gx + 2.2), gy: desk.gy + 1.2, action: 'stand' });
+      spots.push({ gx: Math.min(8.5, desk.gx + 2.2), gy: desk.gy + 1.2, action: 'stand', bubble: 'think' });
 
       const bed = state.furniture.bed;
-      spots.push({ gx: Math.max(1.2, bed.gx - 0.5), gy: bed.gy + 1.8, action: 'sleep' });
+      spots.push({ gx: Math.max(1.2, bed.gx - 0.5), gy: bed.gy + 1.8, action: 'sleep', bubble: null });
 
       const pick = spots[Math.floor(Math.random() * spots.length)];
       avatar.sleeping = false;
@@ -2906,6 +3019,7 @@ function playLampClickSfx() {
       walkAvatarTo(pick.gx, pick.gy, () => {
         if (pick.action === 'sofa') avatar.sittingSofa = true;
         else if (pick.action === 'sleep') avatar.sleeping = true;
+        if (pick.bubble) spawnBubble(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.56 : 0, pick.bubble);
       });
     }
 
@@ -2917,34 +3031,6 @@ function playLampClickSfx() {
     function renderLoop() {
       animTick++;
 
-// 1. zoomView 改成直接算好不閃爍：
-function zoomView(delta) {
-  const cx = vCanvas.width * 0.5;
-  const cy = vCanvas.height * 0.5;
-  const prev = view.scale;
-  const next = Math.max(0.55, Math.min(2.8, prev + delta));
-  const ratio = next / prev;
-  view.scale = next;
-  view.offsetX = cx - (cx - view.offsetX) * ratio;
-  view.offsetY = cy - (cy - view.offsetY) * ratio;
-}
-
-// 2. touchmove 改成以雙指中點縮放且直接更新：
-vCanvas.addEventListener('touchmove', (e) => {
-  if (e.touches.length === 2 && pinchStartDist > 0) {
-    const t0 = e.touches[0];
-    const t1 = e.touches[1];
-    const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-    const midX = (t0.clientX + t1.clientX) * 0.5;
-    const midY = (t0.clientY + t1.clientY) * 0.5;
-    const prev = view.scale;
-    const next = Math.max(0.55, Math.min(2.8, pinchStartScale * (dist / pinchStartDist)));
-    const ratio = next / prev;
-    view.scale = next;
-    view.offsetX = midX - (midX - view.offsetX) * ratio;
-    view.offsetY = midY - (midY - view.offsetY) * ratio;
-  }
-}, { passive: true });
       if (animTick >= nextAutoIdleTick && !avatar.walking) {
         nextAutoIdleTick = animTick + 600;
         runIdleRoutine();
@@ -3047,6 +3133,23 @@ vCanvas.addEventListener('touchmove', (e) => {
       drawables.sort((a, b) => a.depth - b.depth);
       drawables.forEach(d => d.fn());
 
+      drawSpeechBubble();
+
+      // 緩慢漂浮的微塵星光點
+      const moteAlpha = state.lampMode === 2 ? 0.35 : 0.72;
+      dustMotes.forEach(m => {
+        m.y -= m.speedY;
+        m.x += Math.sin(animTick * 0.03 + m.phase) * m.driftX;
+        if (m.y < 230) m.y = 580;
+        const shimmer = 0.5 + 0.5 * Math.sin(animTick * 0.07 + m.phase);
+        if (shimmer > 0.35) {
+          pCtx.save();
+          pCtx.globalAlpha = moteAlpha * shimmer;
+          pxRect(m.x, m.y, 2, 2, state.lampMode === 1 ? PAL.blush : PAL.gold);
+          pCtx.restore();
+        }
+      });
+
       const sTint = skyThemes[state.skyMode || 0].tint;
       if (sTint) { pCtx.fillStyle = sTint; pCtx.fillRect(0, 0, PIX_W, PIX_H); }
       const lTint = lampThemes[state.lampMode || 0].tint;
@@ -3059,8 +3162,8 @@ vCanvas.addEventListener('touchmove', (e) => {
         pCanvas,
         0, 0, PIX_W, PIX_H,
         view.offsetX, view.offsetY,
-        Math.round(PIX_W * view.scale),
-        Math.round(PIX_H * view.scale)
+        PIX_W * view.scale,
+        PIX_H * view.scale
       );
 
       if (!document.getElementById('modal-avatar').classList.contains('hidden')) {
@@ -3075,7 +3178,7 @@ vCanvas.addEventListener('touchmove', (e) => {
     }
 
     /* ==========================================================================
-       9. 手機觸控與滑鼠互動
+       9. 手機觸控與滑鼠互動（修正放大縮小跳動）
        ========================================================================== */
     function clientToPix(clientX, clientY) {
       const rect = vCanvas.getBoundingClientRect();
@@ -3184,6 +3287,7 @@ vCanvas.addEventListener('touchmove', (e) => {
     }
 
     let pointerDown = false;
+    let isPinching = false;
     let startClient = { x: 0, y: 0 };
     let startOffset = { x: 0, y: 0 };
     let movedDist = 0;
@@ -3193,6 +3297,7 @@ vCanvas.addEventListener('touchmove', (e) => {
     let dragDecor = null;
 
     vCanvas.addEventListener('pointerdown', (e) => {
+      if (isPinching) return;
       markUserActivity();
       pointerDown = true;
       startClient = { x: e.clientX, y: e.clientY };
@@ -3229,6 +3334,7 @@ vCanvas.addEventListener('touchmove', (e) => {
     });
 
     vCanvas.addEventListener('pointermove', (e) => {
+      if (isPinching) return;
       const { px, py } = clientToPix(e.clientX, e.clientY);
       const gNow = pxToG(px, py, 0);
       lastCursorGrid = {
@@ -3283,13 +3389,18 @@ vCanvas.addEventListener('touchmove', (e) => {
         const dy = e.clientY - startClient.y;
         movedDist = Math.hypot(dx, dy);
         if (movedDist > 5) {
-          view.offsetX = view.targetOffsetX = startOffset.x + dx;
-          view.offsetY = view.targetOffsetY = startOffset.y + dy;
+          userPannedOrZoomed = true;
+          view.offsetX = startOffset.x + dx;
+          view.offsetY = startOffset.y + dy;
         }
       }
     });
 
     vCanvas.addEventListener('pointerup', (e) => {
+      if (isPinching) {
+        pointerDown = false;
+        return;
+      }
       if (dragSticker || dragDecor) {
         dragSticker = null;
         dragDecor = null;
@@ -3306,26 +3417,43 @@ vCanvas.addEventListener('touchmove', (e) => {
 
     vCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      zoomView(e.deltaY < 0 ? 0.15 : -0.15);
+      const rect = vCanvas.getBoundingClientRect();
+      zoomViewAt(e.deltaY < 0 ? 0.15 : -0.15, e.clientX - rect.left, e.clientY - rect.top);
     }, { passive: false });
 
     vCanvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 2) {
-        pinchStartDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        pinchStartScale = view.targetScale;
+        isPinching = true;
+        pointerDown = false;
+        userPannedOrZoomed = true;
+        const t0 = e.touches[0];
+        const t1 = e.touches[1];
+        pinchStartDist = Math.max(10, Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY));
+        pinchStartScale = view.scale;
       }
     }, { passive: true });
 
     vCanvas.addEventListener('touchmove', (e) => {
       if (e.touches.length === 2 && pinchStartDist > 0) {
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        view.targetScale = Math.max(0.55, Math.min(2.8, pinchStartScale * (dist / pinchStartDist)));
+        const t0 = e.touches[0];
+        const t1 = e.touches[1];
+        const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+        const rect = vCanvas.getBoundingClientRect();
+        const midX = ((t0.clientX + t1.clientX) * 0.5) - rect.left;
+        const midY = ((t0.clientY + t1.clientY) * 0.5) - rect.top;
+        const prev = view.scale;
+        const next = Math.max(0.55, Math.min(2.8, pinchStartScale * (dist / pinchStartDist)));
+        const ratio = next / prev;
+        view.scale = next;
+        view.offsetX = midX - (midX - view.offsetX) * ratio;
+        view.offsetY = midY - (midY - view.offsetY) * ratio;
+      }
+    }, { passive: true });
+
+    vCanvas.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) {
+        pinchStartDist = 0;
+        isPinching = false;
       }
     }, { passive: true });
 
@@ -3371,8 +3499,12 @@ vCanvas.addEventListener('touchmove', (e) => {
       }
 
       if (hit.kind === 'girl') {
-        if (avatar.sleeping) avatar.sleeping = false;
-        else openModal('modal-avatar');
+        if (avatar.sleeping) {
+          avatar.sleeping = false;
+        } else {
+          spawnBubble(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.56 : 0, 'heart');
+          if (IS_OWNER) openModal('modal-avatar');
+        }
       } else if (hit.kind === 'bear') {
         openModal('modal-bear');
       } else if (hit.kind === 'choco') {
@@ -3384,7 +3516,10 @@ vCanvas.addEventListener('touchmove', (e) => {
         saveState();
       } else if (hit.kind === 'notebook' || hit.kind === 'desk') {
         const d = state.furniture.desk;
-        walkAvatarTo(Math.min(8.5, d.gx + 2.2), d.gy + 1.4, () => openModal('modal-character'));
+        walkAvatarTo(Math.min(8.5, d.gx + 2.2), d.gy + 1.4, () => {
+          spawnBubble(avatar.gx, avatar.gy, 0, 'think');
+          openModal('modal-character');
+        });
       } else if (hit.kind === 'bookcase') {
         const bc = state.furniture.bookcase;
         walkAvatarTo(Math.min(8.5, bc.gx + 1.8), bc.gy + 1.0, () => playBookOpenAnimation());
@@ -3405,26 +3540,32 @@ vCanvas.addEventListener('touchmove', (e) => {
         if (ef && ef.kind === 'bearsofa') {
           walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
             avatar.sittingSofa = true;
+            spawnBubble(avatar.gx, avatar.gy, 0.56, 'heart');
           });
         } else if (ef && (ef.kind === 'sofa' || ef.kind === 'beanbag')) {
           walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
             avatar.sittingSofa = true;
+            spawnBubble(avatar.gx, avatar.gy, 0.56, 'note');
           });
         } else if (ef) {
           walkAvatarTo(ef.gx + 0.5, ef.gy + 1.2);
         }
       } else if (hit.kind === 'painting') {
-        activeFrameIndex = 0;
-        openModal('modal-frames');
+        if (IS_OWNER) { activeFrameIndex = 0; openModal('modal-frames'); }
       } else if (hit.kind === 'rightframe') {
-        activeFrameIndex = 1;
-        openModal('modal-frames');
+        if (IS_OWNER) { activeFrameIndex = 1; openModal('modal-frames'); }
       } else if (hit.kind === 'gamewindow') {
         openRhythmGame(state.skyMode || 0);
       } else if (hit.kind === 'window') {
-        switchSkyAndBgm(((state.skyMode || 0) + 1) % 3);
+        const winPos = state.decorPos.window || DEFAULT_DECOR.window;
+        walkAvatarTo(winPos.gx, 1.3, () => {
+          spawnBubble(avatar.gx, avatar.gy, 0, 'note');
+          switchSkyAndBgm(((state.skyMode || 0) + 1) % 3);
+        });
       } else if (hit.kind === 'floor') {
-        walkAvatarTo(hit.gx, hit.gy);
+        walkAvatarTo(hit.gx, hit.gy, () => {
+          if (Math.random() < 0.35) spawnBubble(avatar.gx, avatar.gy, 0, 'note');
+        });
       }
     }
 
@@ -3946,7 +4087,7 @@ vCanvas.addEventListener('touchmove', (e) => {
       document.getElementById('custom-books-row').innerHTML = (state.customBooks || []).map(b => `
         <div class="relative w-14 h-20 rounded-lg border-2 border-[#4A3533] overflow-hidden shrink-0">
           <img src="${b.url}" class="w-full h-full object-cover">
-          <button onclick="delBookCover('${b.id}')" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] px-1">✕</button>
+          ${IS_OWNER ? `<button onclick="delBookCover('${b.id}')" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] px-1">✕</button>` : ''}
         </div>
       `).join('');
 
@@ -3954,7 +4095,7 @@ vCanvas.addEventListener('touchmove', (e) => {
         <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-1.5">
           <div class="flex justify-between items-center">
             <span class="font-bold text-xs text-[#6D4E4B]">${n.source}</span>
-            <button onclick="delAncientNote(${n.id})" class="text-xs text-[#987470] font-bold">✕</button>
+            ${IS_OWNER ? `<button onclick="delAncientNote(${n.id})" class="text-xs text-[#987470] font-bold">✕</button>` : ''}
           </div>
           <p class="font-serif-tc font-bold text-xs bg-[#FEF2F1] p-2 rounded-lg">${n.orig}</p>
           <p class="text-xs leading-relaxed">${n.trans}</p>
@@ -4012,7 +4153,7 @@ vCanvas.addEventListener('touchmove', (e) => {
           <div class="p-3 space-y-1">
             <div class="flex justify-between items-center">
               <h4 class="font-bold text-xs">${w.name}</h4>
-              <button onclick="delDreamWorld(${w.id})" class="text-xs text-[#987470] font-bold">✕</button>
+              ${IS_OWNER ? `<button onclick="delDreamWorld(${w.id})" class="text-xs text-[#987470] font-bold">✕</button>` : ''}
             </div>
             <p class="text-[11px] font-bold text-[#987470]">${w.tag} ・ ${w.trigger}</p>
             <p class="text-xs leading-relaxed">${w.desc}</p>
@@ -4188,7 +4329,7 @@ vCanvas.addEventListener('touchmove', (e) => {
     /* ==========================================================================
        12. 三天空主題 4K 音樂節奏小遊戲
        ========================================================================== */
-    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v12';
+    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v13';
 
     let rgRecords = loadRgRecords();
     function loadRgRecords() {
@@ -4801,6 +4942,7 @@ vCanvas.addEventListener('touchmove', (e) => {
     });
 
     window.addEventListener('resize', fitViewToScreen);
+    applyVisitorLocks();
     fitViewToScreen();
     renderLoop();
   </script>
