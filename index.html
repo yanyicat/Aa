@@ -866,8 +866,12 @@
     const STORAGE_KEY = 'pixel_iso_oc_room_hires_v23';
     const urlParams = new URLSearchParams(window.location.search);
     const IS_OWNER = urlParams.get('mode') === 'owner';
-    // 部署時把「匯出快照」下載的 room-snapshot.json 內容貼到這裡，訪客就會看到你的最新房間
+
+    // 部署時把「匯出快照」下載的 room-snapshot.json 內容貼到下面兩條標註線之間，訪客就會看到你的最新房間
+    /* === 貼上快照：從這裡開始取代 (取代下方 null 或整段 JSON 物件) === */
     const EMBEDDED_ROOM_SNAPSHOT = null;
+    /* === 貼上快照：取代到這裡結束 (保留上面的結尾分號 ;) === */
+
     const PIX_W = 540;
     const PIX_H = 880;
 
@@ -889,7 +893,6 @@
 
     let lastCursorGrid = { gx: 4.5, gy: 5.0 };
 
-    // 房間內緩慢漂浮的微塵星光點
     const dustMotes = Array.from({ length: 16 }, (_, i) => ({
       x: 110 + ((i * 53) % 320),
       y: 260 + ((i * 47) % 340),
@@ -898,7 +901,6 @@
       phase: i * 1.1
     }));
 
-    // 角色頭頂冒出的情緒/互動小泡泡
     let speechBubble = null;
     function spawnBubble(gx, gy, gz, kind) {
       speechBubble = { gx, gy, gz, kind, life: 1.0 };
@@ -1109,7 +1111,6 @@
         const target = el.closest('label') || el;
         target.classList.add('hidden');
       });
-      // 角色手札表單設為唯讀
       ['oc-name', 'oc-title', 'oc-skill', 'oc-likes', 'oc-quote', 'oc-story'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.readOnly = true;
@@ -1278,7 +1279,7 @@
     }
 
     /* ==========================================================================
-       3. 建築外殼（含窗外雲朵/星夜微動、窗簾擺動、微塵光點與情緒泡泡）
+       3. 建築外殼
        ========================================================================== */
     const skyThemes = [
       { top: '#433863', mid: '#A87992', bot: '#F3BFA8', tint: null },
@@ -1630,7 +1631,6 @@
       pxRect(rodL.x - 2, rodL.y - 4, 4, 6, PAL.gold);
       pxRect(rodR.x, rodR.y - 4, 4, 6, PAL.gold);
 
-      // 左右窗簾隨微風輕擺
       const breeze = Math.round(Math.sin(animTick * 0.04) * 3);
       for (let dy = 0; dy <= h + 10; dy += 2) {
         const swayFactor = dy / Math.max(1, h + 10);
@@ -2939,7 +2939,7 @@
     }
 
     /* ==========================================================================
-       8. 主渲染迴圈（穩定無跳動縮放＋微塵光點＋情緒泡泡）
+       8. 主渲染迴圈
        ========================================================================== */
     let animTick = 0;
     let nextAutoIdleTick = 600;
@@ -3135,7 +3135,6 @@
 
       drawSpeechBubble();
 
-      // 緩慢漂浮的微塵星光點
       const moteAlpha = state.lampMode === 2 ? 0.35 : 0.72;
       dustMotes.forEach(m => {
         m.y -= m.speedY;
@@ -3178,7 +3177,7 @@
     }
 
     /* ==========================================================================
-       9. 手機觸控與滑鼠互動（修正放大縮小跳動）
+       9. 手機觸控與滑鼠互動
        ========================================================================== */
     function clientToPix(clientX, clientY) {
       const rect = vCanvas.getBoundingClientRect();
@@ -3355,17 +3354,13 @@
           state.decorPos.rug.gx = Math.max(1.8, Math.min(8.2, Math.round(gNow.gx * 4) / 4));
           state.decorPos.rug.gy = Math.max(1.8, Math.min(8.2, Math.round(gNow.gy * 4) / 4));
         } else if (dragDecor === 'window') {
-          const gw = pxToG(px, py, state.decorPos.window.gz);
-          state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, Math.round(gw.gx * 2) / 2));
-        } else if (dragDecor === 'rightframe') {
-          const grf = pxToG(px, py, state.decorPos.rightframe.gz);
-          state.decorPos.rightframe.gx = Math.max(1.0, Math.min(9.2, Math.round(grf.gx * 2) / 2));
+          state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, Math.round(((px - ORIGIN_X) / TILE_W) * 2) / 2));
         } else if (dragDecor === 'gamewindow') {
-          const ggw = pxToG(px, py, state.decorPos.gamewindow.gz);
-          state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(ggw.gy * 2) / 2));
+          state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(((ORIGIN_X - px) / TILE_W) * 2) / 2));
         } else if (dragDecor === 'painting') {
-          const gpt = pxToG(px, py, state.decorPos.painting.gz);
-          state.decorPos.painting.gy = Math.max(1.5, Math.min(8.8, Math.round(gpt.gy * 2) / 2));
+          state.decorPos.painting.gy = Math.max(1.5, Math.min(8.8, Math.round(((ORIGIN_X - px) / TILE_W) * 2) / 2));
+        } else if (dragDecor === 'rightframe') {
+          state.decorPos.rightframe.gx = Math.max(1.0, Math.min(9.2, Math.round(((px - ORIGIN_X) / TILE_W) * 2) / 2));
         } else if (dragDecor.startsWith('extra:')) {
           const ef = state.extraFurnitures.find(x => x.uid === dragDecor.slice(6));
           if (ef) {
@@ -3375,224 +3370,179 @@
           }
         } else if (state.furniture[dragDecor]) {
           const f = state.furniture[dragDecor];
-          const w = f.rot ? f.d : f.w;
-          const d = f.rot ? f.w : f.d;
-          f.gx = Math.max(0, Math.min(10 - w, Math.round(gNow.gx)));
-          f.gy = Math.max(0, Math.min(10 - d, Math.round(gNow.gy)));
+          const fw = f.rot ? f.d : f.w;
+          const fd = f.rot ? f.w : f.d;
+          f.gx = Math.max(0, Math.min(10 - fw, Math.round(gNow.gx - fw * 0.5)));
+          f.gy = Math.max(0, Math.min(10 - fd, Math.round(gNow.gy - fd * 0.5)));
         }
         updateFurnSelBar();
         return;
       }
 
-      if (pointerDown) {
-        const dx = e.clientX - startClient.x;
-        const dy = e.clientY - startClient.y;
-        movedDist = Math.hypot(dx, dy);
-        if (movedDist > 5) {
-          userPannedOrZoomed = true;
-          view.offsetX = startOffset.x + dx;
-          view.offsetY = startOffset.y + dy;
-        }
+      if (!pointerDown) return;
+      const dx = e.clientX - startClient.x;
+      const dy = e.clientY - startClient.y;
+      movedDist = Math.hypot(dx, dy);
+      if (movedDist > 4) {
+        userPannedOrZoomed = true;
+        view.offsetX = startOffset.x + dx;
+        view.offsetY = startOffset.y + dy;
       }
     });
 
     vCanvas.addEventListener('pointerup', (e) => {
-      if (isPinching) {
-        pointerDown = false;
-        return;
-      }
       if (dragSticker || dragDecor) {
+        saveState();
         dragSticker = null;
         dragDecor = null;
-        saveState();
-        pointerDown = false;
-        return;
       }
-      if (pointerDown && movedDist <= 6) {
-        const { px, py } = clientToPix(e.clientX, e.clientY);
-        handleSceneTap(px, py);
-      }
+      if (!pointerDown || isPinching) { pointerDown = false; return; }
       pointerDown = false;
-    });
 
-    vCanvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const rect = vCanvas.getBoundingClientRect();
-      zoomViewAt(e.deltaY < 0 ? 0.15 : -0.15, e.clientX - rect.left, e.clientY - rect.top);
-    }, { passive: false });
+      if (movedDist < 12) {
+        const { px, py } = clientToPix(e.clientX, e.clientY);
+        const hit = hitTestPixelScene(px, py);
+        if (!hit) return;
+
+        if (isFurnMode) {
+          if (['bookcase', 'desk', 'globe', 'bed', 'rug', 'window', 'gamewindow', 'painting', 'rightframe'].includes(hit.kind)) {
+            selFurnKey = hit.kind;
+            updateFurnSelBar();
+          } else if (hit.kind === 'extra') {
+            selFurnKey = 'extra:' + hit.uid;
+            updateFurnSelBar();
+          } else if (hit.kind === 'floor' && selFurnKey) {
+            const tx = Math.max(0, Math.min(9, Math.round(hit.gx)));
+            const ty = Math.max(0, Math.min(9, Math.round(hit.gy)));
+            if (selFurnKey === 'rug') {
+              state.decorPos.rug.gx = Math.max(1.8, Math.min(8.2, tx));
+              state.decorPos.rug.gy = Math.max(1.8, Math.min(8.2, ty));
+            } else if (selFurnKey.startsWith('extra:')) {
+              const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
+              if (ef) { ef.gx = tx; ef.gy = ty; }
+            } else if (state.furniture[selFurnKey]) {
+              const f = state.furniture[selFurnKey];
+              const fw = f.rot ? f.d : f.w;
+              const fd = f.rot ? f.w : f.d;
+              f.gx = Math.max(0, Math.min(10 - fw, tx));
+              f.gy = Math.max(0, Math.min(10 - fd, ty));
+            }
+            saveState();
+            updateFurnSelBar();
+          }
+          return;
+        }
+
+        if (hit.kind === 'girl') {
+          if (avatar.sleeping) { avatar.sleeping = false; return; }
+          openCharModal();
+        } else if (hit.kind === 'rightframe') {
+          activeFrameIndex = 1;
+          openFramesModal();
+        } else if (hit.kind === 'painting') {
+          activeFrameIndex = 0;
+          openFramesModal();
+        } else if (hit.kind === 'gamewindow') {
+          openRhythmGame();
+        } else if (hit.kind === 'window') {
+          state.skyMode = ((state.skyMode || 0) + 1) % 3;
+          saveState();
+          if (roomAudio.bgmEnabled && (!rgState || !rgState.open)) {
+            roomAudio.bgmStep = 0;
+            restartBgmTimer();
+          }
+        } else if (hit.kind === 'lamp') {
+          state.lampMode = ((state.lampMode || 0) + 1) % 3;
+          saveState();
+          playLampClickSfx();
+        } else if (hit.kind === 'bear') {
+          openBearModal();
+        } else if (hit.kind === 'choco') {
+          openChocoModal();
+        } else if (hit.kind === 'notebook' || hit.kind === 'desk') {
+          const d = state.furniture.desk;
+          walkAvatarTo(Math.min(8.8, d.gx + 2.2), d.gy + 1.2, () => {
+            spawnBubble(avatar.gx, avatar.gy, 0, 'think');
+            openCharModal();
+          });
+        } else if (hit.kind === 'bookcase') {
+          const b = state.furniture.bookcase;
+          walkAvatarTo(b.gx + 1.6, b.gy + 1.0, () => playBookAnimThenModal());
+        } else if (hit.kind === 'globe') {
+          const g = state.furniture.globe;
+          walkAvatarTo(g.gx + 0.5, g.gy + 1.8, () => openWorldsModal());
+        } else if (hit.kind === 'bed') {
+          const bd = state.furniture.bed;
+          if (avatar.sleeping) {
+            avatar.sleeping = false;
+          } else {
+            walkAvatarTo(Math.max(0.8, bd.gx - 0.5), bd.gy + 1.8, () => { avatar.sleeping = true; });
+          }
+        } else if (hit.kind === 'extra' && (hit.efKind === 'sofa' || hit.efKind === 'beanbag' || hit.efKind === 'bearsofa')) {
+          const ef = state.extraFurnitures.find(x => x.uid === hit.uid);
+          if (ef) {
+            walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
+              avatar.sittingSofa = true;
+              spawnBubble(avatar.gx, avatar.gy, 0.56, 'heart');
+            });
+          }
+        } else if (hit.kind === 'floor') {
+          walkAvatarTo(hit.gx, hit.gy);
+        }
+      }
+    });
 
     vCanvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 2) {
         isPinching = true;
         pointerDown = false;
-        userPannedOrZoomed = true;
-        const t0 = e.touches[0];
-        const t1 = e.touches[1];
-        pinchStartDist = Math.max(10, Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY));
+        pinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
         pinchStartScale = view.scale;
       }
     }, { passive: true });
 
     vCanvas.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2 && pinchStartDist > 0) {
-        const t0 = e.touches[0];
-        const t1 = e.touches[1];
-        const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-        const rect = vCanvas.getBoundingClientRect();
-        const midX = ((t0.clientX + t1.clientX) * 0.5) - rect.left;
-        const midY = ((t0.clientY + t1.clientY) * 0.5) - rect.top;
-        const prev = view.scale;
-        const next = Math.max(0.55, Math.min(2.8, pinchStartScale * (dist / pinchStartDist)));
-        const ratio = next / prev;
-        view.scale = next;
-        view.offsetX = midX - (midX - view.offsetX) * ratio;
-        view.offsetY = midY - (midY - view.offsetY) * ratio;
+      if (e.touches.length === 2 && isPinching) {
+        e.preventDefault();
+        const curDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        const targetScale = Math.max(0.55, Math.min(2.8, pinchStartScale * (curDist / Math.max(1, pinchStartDist))));
+        zoomViewAt(targetScale - view.scale, midX, midY);
       }
-    }, { passive: true });
+    }, { passive: false });
 
     vCanvas.addEventListener('touchend', (e) => {
-      if (e.touches.length < 2) {
-        pinchStartDist = 0;
-        isPinching = false;
-      }
+      if (e.touches.length < 2) isPinching = false;
     }, { passive: true });
 
-    function walkAvatarTo(gx, gy, onArrive = null) {
+    vCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomViewAt(e.deltaY < 0 ? 0.16 : -0.16, e.clientX, e.clientY);
+    }, { passive: false });
+
+    function walkAvatarTo(gx, gy, cb = null) {
       avatar.sleeping = false;
       avatar.sittingSofa = false;
-      avatar.targetGx = Math.max(1.2, Math.min(8.8, gx));
-      avatar.targetGy = Math.max(1.2, Math.min(8.8, gy));
+      avatar.targetGx = Math.max(0.6, Math.min(9.4, gx));
+      avatar.targetGy = Math.max(0.6, Math.min(9.4, gy));
       avatar.walking = true;
       avatar.walkFrames = 0;
-      avatar.onArrive = onArrive;
-    }
-
-    function handleSceneTap(px, py) {
-      markUserActivity();
-      const hit = hitTestPixelScene(px, py);
-      if (!hit) return;
-
-      if (isFurnMode) {
-        if (['bookcase', 'desk', 'globe', 'bed', 'rug', 'window', 'gamewindow', 'painting', 'rightframe'].includes(hit.kind)) {
-          selectFurnItem(hit.kind);
-          return;
-        }
-        if (hit.kind === 'extra') {
-          selectFurnItem('extra:' + hit.uid);
-          return;
-        }
-        if (hit.kind === 'floor' && selFurnKey) {
-          moveSelFurnTo(hit.gx, hit.gy);
-          return;
-        }
-      }
-
-      if (isStickerMode && hit.kind === 'floor') {
-        if (selStickerUid) {
-          const st = state.placedStickers.find(x => x.uid === selStickerUid);
-          if (st) { st.gx = hit.gx; st.gy = hit.gy; saveState(); return; }
-        }
-        if (state.stickerLib.length > 0) {
-          placeStickerAt(state.stickerLib[0], hit.gx, hit.gy);
-          return;
-        }
-      }
-
-      if (hit.kind === 'girl') {
-        if (avatar.sleeping) {
-          avatar.sleeping = false;
-        } else {
-          spawnBubble(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.56 : 0, 'heart');
-          if (IS_OWNER) openModal('modal-avatar');
-        }
-      } else if (hit.kind === 'bear') {
-        openModal('modal-bear');
-      } else if (hit.kind === 'choco') {
-        const d = state.furniture.desk;
-        walkAvatarTo(Math.min(8.5, d.gx + 2.2), d.gy + 2.1, () => openModal('modal-choco'));
-      } else if (hit.kind === 'lamp') {
-        playLampClickSfx();
-        state.lampMode = ((state.lampMode || 0) + 1) % 3;
-        saveState();
-      } else if (hit.kind === 'notebook' || hit.kind === 'desk') {
-        const d = state.furniture.desk;
-        walkAvatarTo(Math.min(8.5, d.gx + 2.2), d.gy + 1.4, () => {
-          spawnBubble(avatar.gx, avatar.gy, 0, 'think');
-          openModal('modal-character');
-        });
-      } else if (hit.kind === 'bookcase') {
-        const bc = state.furniture.bookcase;
-        walkAvatarTo(Math.min(8.5, bc.gx + 1.8), bc.gy + 1.0, () => playBookOpenAnimation());
-      } else if (hit.kind === 'globe') {
-        const gl = state.furniture.globe;
-        walkAvatarTo(gl.gx + 0.5, Math.min(8.5, gl.gy + 1.9), () => openModal('modal-worlds'));
-      } else if (hit.kind === 'bed') {
-        if (avatar.sleeping) {
-          avatar.sleeping = false;
-        } else {
-          const b = state.furniture.bed;
-          walkAvatarTo(Math.max(1.2, b.gx - 0.5), b.gy + 1.8, () => {
-            avatar.sleeping = true;
-          });
-        }
-      } else if (hit.kind === 'extra') {
-        const ef = state.extraFurnitures.find(x => x.uid === hit.uid);
-        if (ef && ef.kind === 'bearsofa') {
-          walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
-            avatar.sittingSofa = true;
-            spawnBubble(avatar.gx, avatar.gy, 0.56, 'heart');
-          });
-        } else if (ef && (ef.kind === 'sofa' || ef.kind === 'beanbag')) {
-          walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
-            avatar.sittingSofa = true;
-            spawnBubble(avatar.gx, avatar.gy, 0.56, 'note');
-          });
-        } else if (ef) {
-          walkAvatarTo(ef.gx + 0.5, ef.gy + 1.2);
-        }
-      } else if (hit.kind === 'painting') {
-        if (IS_OWNER) { activeFrameIndex = 0; openModal('modal-frames'); }
-      } else if (hit.kind === 'rightframe') {
-        if (IS_OWNER) { activeFrameIndex = 1; openModal('modal-frames'); }
-      } else if (hit.kind === 'gamewindow') {
-        openRhythmGame(state.skyMode || 0);
-      } else if (hit.kind === 'window') {
-        const winPos = state.decorPos.window || DEFAULT_DECOR.window;
-        walkAvatarTo(winPos.gx, 1.3, () => {
-          spawnBubble(avatar.gx, avatar.gy, 0, 'note');
-          switchSkyAndBgm(((state.skyMode || 0) + 1) % 3);
-        });
-      } else if (hit.kind === 'floor') {
-        walkAvatarTo(hit.gx, hit.gy, () => {
-          if (Math.random() < 0.35) spawnBubble(avatar.gx, avatar.gy, 0, 'note');
-        });
-      }
-    }
-
-    function playBookOpenAnimation() {
-      const ov = document.getElementById('book-anim-overlay');
-      const box = document.getElementById('book-3d-box');
-      box.classList.remove('book-opened');
-      ov.classList.remove('hidden');
-      ov.classList.add('flex');
-      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('book-opened')));
-      setTimeout(() => {
-        ov.classList.add('hidden');
-        ov.classList.remove('flex');
-        openModal('modal-ancient');
-      }, 1150);
+      avatar.onArrive = cb;
     }
 
     /* ==========================================================================
-       10. 方格化傢俱移動與旋轉系統
+       10. 全物件移動/新增與手繪小物貼紙控制
        ========================================================================== */
     function toggleFurnDrawer() {
       isFurnMode = !isFurnMode;
-      if (isFurnMode) {
-        isStickerMode = false;
-        document.getElementById('drawer-stickers').classList.add('hidden');
-        document.getElementById('btn-sticker-mode').classList.remove('is-on');
-      }
+      if (isFurnMode && isStickerMode) toggleStickerDrawer();
       document.getElementById('drawer-furn').classList.toggle('hidden', !isFurnMode);
       document.getElementById('btn-furn-mode').classList.toggle('is-on', isFurnMode);
       if (!isFurnMode) selFurnKey = null;
@@ -3606,150 +3556,116 @@
 
     function updateFurnSelBar() {
       const bar = document.getElementById('furn-sel-bar');
-      const delBtn = document.getElementById('btn-del-extra-furn');
-      const rotBtn = document.getElementById('btn-rot-furn');
-      if (!isFurnMode || !selFurnKey) {
-        bar.classList.add('hidden');
-        return;
-      }
+      const btnDel = document.getElementById('btn-del-extra-furn');
+      const btnRot = document.getElementById('btn-rot-furn');
+      if (!selFurnKey) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
-      delBtn.classList.add('hidden');
-      rotBtn.classList.remove('hidden');
 
-      if (selFurnKey === 'rug') {
-        const r = state.decorPos.rug || DEFAULT_DECOR.rug;
-        document.getElementById('furn-sel-name').textContent = r.name;
-        document.getElementById('furn-sel-coord').textContent = `中心座標：(${r.gx.toFixed(2)}, ${r.gy.toFixed(2)})`;
-        rotBtn.classList.add('hidden');
-      } else if (selFurnKey === 'window') {
-        const w = state.decorPos.window || DEFAULT_DECOR.window;
-        document.getElementById('furn-sel-name').textContent = w.name;
-        document.getElementById('furn-sel-coord').textContent = `右牆位置：${w.gx.toFixed(1)}`;
-        rotBtn.classList.add('hidden');
-      } else if (selFurnKey === 'rightframe') {
-        const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
-        document.getElementById('furn-sel-name').textContent = rf.name;
-        document.getElementById('furn-sel-coord').textContent = `右牆位置：${rf.gx.toFixed(1)}`;
-        rotBtn.classList.add('hidden');
-      } else if (selFurnKey === 'gamewindow') {
-        const gw = state.decorPos.gamewindow || DEFAULT_DECOR.gamewindow;
-        document.getElementById('furn-sel-name').textContent = gw.name;
-        document.getElementById('furn-sel-coord').textContent = `左牆位置：${gw.gy.toFixed(1)}`;
-        rotBtn.classList.add('hidden');
-      } else if (selFurnKey === 'painting') {
-        const pt = state.decorPos.painting || DEFAULT_DECOR.painting;
-        document.getElementById('furn-sel-name').textContent = pt.name;
-        document.getElementById('furn-sel-coord').textContent = `左牆位置：${pt.gy.toFixed(1)}`;
-        rotBtn.classList.add('hidden');
-      } else if (selFurnKey.startsWith('extra:')) {
-        const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
-        if (!ef) { bar.classList.add('hidden'); return; }
-        const names = {
-          'extr rug': '蕾絲圓地毯',
-          bearsofa: '棕色小熊娃娃椅',
-          nightstand: '雕花床頭櫃',
-          sofa: '奶油蕾絲雕花大沙發',
-          teatable: '蕾絲圓茶几',
-          candle: '可可香氛燭台',
-          plant: '草莓小盆栽',
-          bookstack: '精裝古籍書堆'
-        };
-        document.getElementById('furn-sel-name').textContent = names[ef.kind] || '小屋傢俱';
-        document.getElementById('furn-sel-coord').textContent = `網格座標：(${ef.gx}, ${ef.gy}) ${ef.rot ? '[已旋轉]' : ''}`;
-        if (ef.kind === 'extr rug') rotBtn.classList.add('hidden');
-        delBtn.classList.remove('hidden');
-      } else {
-        const f = state.furniture[selFurnKey];
-        if (!f) { bar.classList.add('hidden'); return; }
-        document.getElementById('furn-sel-name').textContent = f.name;
-        document.getElementById('furn-sel-coord').textContent = `網格座標：(${f.gx}, ${f.gy}) ${f.rot ? '[已旋轉]' : ''}`;
-      }
-    }
+      let label = '';
+      let coord = '';
+      let canDel = false;
+      let canRot = false;
 
-    function moveSelFurnTo(gx, gy) {
-      if (!selFurnKey) return;
-      if (selFurnKey === 'rug') {
-        state.decorPos.rug.gx = Math.max(1.8, Math.min(8.2, Math.round(gx * 4) / 4));
-        state.decorPos.rug.gy = Math.max(1.8, Math.min(8.2, Math.round(gy * 4) / 4));
-      } else if (selFurnKey === 'window') {
-        state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, Math.round(gx * 2) / 2));
-      } else if (selFurnKey === 'rightframe') {
-        state.decorPos.rightframe.gx = Math.max(1.0, Math.min(9.2, Math.round(gx * 2) / 2));
-      } else if (selFurnKey === 'gamewindow') {
-        state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(gy * 2) / 2));
-      } else if (selFurnKey === 'painting') {
-        state.decorPos.painting.gy = Math.max(1.5, Math.min(8.8, Math.round(gy * 2) / 2));
-      } else if (selFurnKey.startsWith('extra:')) {
+      if (selFurnKey.startsWith('extra:')) {
         const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
         if (ef) {
-          const minG = ef.kind === 'extr rug' ? 1.5 : 0;
-          const maxG = ef.kind === 'extr rug' ? 8.5 : ((ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 8 : 9);
-          ef.gx = Math.max(minG, Math.min(maxG, Math.floor(gx)));
-          ef.gy = Math.max(minG, Math.min(maxG, Math.floor(gy)));
+          const nm = { 'extr rug': '額外蕾絲地毯', bearsofa: '棕色小熊娃娃椅', nightstand: '雕花床頭櫃', sofa: '奶油大沙發', teatable: '蕾絲圓茶几', candle: '香氛燭台', plant: '草莓盆栽', bookstack: '古籍書堆', beanbag: '奶油大沙發' };
+          label = nm[ef.kind] || '額外傢俱';
+          coord = `位置：(${ef.gx.toFixed(1)}, ${ef.gy.toFixed(1)})`;
+          canDel = true;
+          canRot = (ef.kind === 'sofa' || ef.kind === 'nightstand');
         }
-      } else {
+      } else if (selFurnKey === 'rug') {
+        const r = state.decorPos.rug || DEFAULT_DECOR.rug;
+        label = '花瓣蕾絲圓地毯';
+        coord = `中心：(${r.gx.toFixed(1)}, ${r.gy.toFixed(1)})`;
+      } else if (selFurnKey === 'window') {
+        const w = state.decorPos.window || DEFAULT_DECOR.window;
+        label = '右牆星河大窗戶';
+        coord = `右牆：(${w.gx.toFixed(1)}) 高度：${w.gz.toFixed(1)}`;
+      } else if (selFurnKey === 'gamewindow') {
+        const gw = state.decorPos.gamewindow || DEFAULT_DECOR.gamewindow;
+        label = '星穹音遊圓小窗';
+        coord = `左牆：(${gw.gy.toFixed(1)}) 高度：${gw.gz.toFixed(1)}`;
+      } else if (selFurnKey === 'painting') {
+        const p = state.decorPos.painting || DEFAULT_DECOR.painting;
+        label = '左牆雕花大相框';
+        coord = `左牆：(${p.gy.toFixed(1)}) 高度：${p.gz.toFixed(1)}`;
+      } else if (selFurnKey === 'rightframe') {
+        const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
+        label = '右牆雕花畫框';
+        coord = `右牆：(${rf.gx.toFixed(1)}) 高度：${rf.gz.toFixed(1)}`;
+      } else if (state.furniture[selFurnKey]) {
         const f = state.furniture[selFurnKey];
-        if (f) {
-          const w = f.rot ? f.d : f.w;
-          const d = f.rot ? f.w : f.d;
-          f.gx = Math.max(0, Math.min(10 - w, Math.floor(gx)));
-          f.gy = Math.max(0, Math.min(10 - d, Math.floor(gy)));
-        }
+        label = f.name;
+        coord = `座標：(${f.gx}, ${f.gy})`;
+        canRot = selFurnKey !== 'globe';
       }
-      updateFurnSelBar();
-      saveState();
+
+      document.getElementById('furn-sel-name').textContent = label;
+      document.getElementById('furn-sel-coord').textContent = coord;
+      btnDel.classList.toggle('hidden', !canDel);
+      btnRot.classList.toggle('hidden', !canRot);
     }
 
     function nudgeSelFurn(dx, dy) {
       if (!selFurnKey) return;
       if (selFurnKey === 'rug') {
-        moveSelFurnTo(state.decorPos.rug.gx + dx * 0.25, state.decorPos.rug.gy + dy * 0.25);
+        state.decorPos.rug.gx = Math.max(1.8, Math.min(8.2, state.decorPos.rug.gx + dx * 0.5));
+        state.decorPos.rug.gy = Math.max(1.8, Math.min(8.2, state.decorPos.rug.gy + dy * 0.5));
       } else if (selFurnKey === 'window') {
-        moveSelFurnTo(state.decorPos.window.gx + dx * 0.5, 0);
-      } else if (selFurnKey === 'rightframe') {
-        moveSelFurnTo(state.decorPos.rightframe.gx + dx * 0.5, 0);
+        state.decorPos.window.gx = Math.max(2.0, Math.min(7.2, state.decorPos.window.gx + dx * 0.5));
       } else if (selFurnKey === 'gamewindow') {
-        moveSelFurnTo(0, state.decorPos.gamewindow.gy + dy * 0.5);
+        state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, state.decorPos.gamewindow.gy + dy * 0.5));
       } else if (selFurnKey === 'painting') {
-        moveSelFurnTo(0, state.decorPos.painting.gy + dy * 0.5);
+        state.decorPos.painting.gy = Math.max(1.5, Math.min(8.8, state.decorPos.painting.gy + dy * 0.5));
+      } else if (selFurnKey === 'rightframe') {
+        state.decorPos.rightframe.gx = Math.max(1.0, Math.min(9.2, state.decorPos.rightframe.gx + dx * 0.5));
       } else if (selFurnKey.startsWith('extra:')) {
         const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
-        if (ef) moveSelFurnTo(ef.gx + dx, ef.gy + dy);
-      } else {
+        if (ef) {
+          const maxG = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 8 : 9;
+          ef.gx = Math.max(0, Math.min(maxG, ef.gx + dx * 0.5));
+          ef.gy = Math.max(0, Math.min(maxG, ef.gy + dy * 0.5));
+        }
+      } else if (state.furniture[selFurnKey]) {
         const f = state.furniture[selFurnKey];
-        if (f) moveSelFurnTo(f.gx + dx, f.gy + dy);
+        const fw = f.rot ? f.d : f.w;
+        const fd = f.rot ? f.w : f.d;
+        f.gx = Math.max(0, Math.min(10 - fw, f.gx + dx));
+        f.gy = Math.max(0, Math.min(10 - fd, f.gy + dy));
       }
+      saveState();
+      updateFurnSelBar();
     }
 
     function rotateSelFurn() {
       if (!selFurnKey) return;
       if (selFurnKey.startsWith('extra:')) {
         const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
-        if (ef) {
-          ef.rot = ef.rot ? 0 : 1;
-          updateFurnSelBar();
-          saveState();
-        }
-      } else if (state.furniture[selFurnKey]) {
-        const f = state.furniture[selFurnKey];
-        f.rot = f.rot ? 0 : 1;
-        const w = f.rot ? f.d : f.w;
-        const d = f.rot ? f.w : f.d;
-        f.gx = Math.max(0, Math.min(10 - w, f.gx));
-        f.gy = Math.max(0, Math.min(10 - d, f.gy));
-        updateFurnSelBar();
+        if (ef) ef.rot = ef.rot ? 0 : 1;
         saveState();
+        return;
       }
+      const f = state.furniture[selFurnKey];
+      if (!f || selFurnKey === 'globe') return;
+      f.rot = f.rot ? 0 : 1;
+      const fw = f.rot ? f.d : f.w;
+      const fd = f.rot ? f.w : f.d;
+      f.gx = Math.max(0, Math.min(10 - fw, f.gx));
+      f.gy = Math.max(0, Math.min(10 - fd, f.gy));
+      saveState();
     }
 
     function addExtraFurn(kind) {
       const uid = 'ef-' + Date.now();
-      const maxG = (kind === 'sofa' || kind === 'bearsofa') ? 8 : 9;
-      const gx = Math.max(0, Math.min(maxG, Math.round(lastCursorGrid.gx)));
-      const gy = Math.max(0, Math.min(maxG, Math.round(lastCursorGrid.gy)));
+      const maxG = (kind === 'sofa' || kind === 'bearsofa') ? 7.5 : 8.5;
+      const gx = Math.max(0.5, Math.min(maxG, Math.round(lastCursorGrid.gx * 2) / 2));
+      const gy = Math.max(0.5, Math.min(maxG, Math.round(lastCursorGrid.gy * 2) / 2));
       state.extraFurnitures.push({ uid, kind, gx, gy, rot: 0 });
-      selectFurnItem('extra:' + uid);
+      selFurnKey = 'extra:' + uid;
       saveState();
+      updateFurnSelBar();
     }
 
     function delSelExtraFurn() {
@@ -3757,103 +3673,64 @@
       const uid = selFurnKey.slice(6);
       state.extraFurnitures = state.extraFurnitures.filter(x => x.uid !== uid);
       selFurnKey = null;
-      updateFurnSelBar();
       saveState();
+      updateFurnSelBar();
     }
 
     function resetAllFurn() {
       state.furniture = JSON.parse(JSON.stringify(DEFAULT_FURN));
       state.decorPos = JSON.parse(JSON.stringify(DEFAULT_DECOR));
-      state.extraFurnitures = [
-        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9, gy: 0, rot: 1 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0.2, gy: 0.2, rot: 0 },
-        { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 3.8, gy: 4.5, rot: 0 }
-      ];
-      avatar.gx = 4.3;
-      avatar.gy = 4.2;
-      avatar.targetGx = 4.3;
-      avatar.targetGy = 4.2;
+      state.extraFurnitures = JSON.parse(JSON.stringify(defaultState.extraFurnitures));
       selFurnKey = null;
-      updateFurnSelBar();
       saveState();
-    }
-
-    /* ==========================================================================
-       11. 手繪小物箱與彈窗管理
-       ========================================================================== */
-    function openModal(id) {
-      markUserActivity();
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-      if (id === 'modal-avatar') renderAvatarStudioUI();
-      if (id === 'modal-wallpaper') renderWallpaperUI();
-      if (id === 'modal-character') renderCharFormUI();
-      if (id === 'modal-ancient') renderAncientUI();
-      if (id === 'modal-worlds') renderWorldsUI();
-      if (id === 'modal-bear') renderBearUI();
-      if (id === 'modal-choco') renderChocoUI();
-      if (id === 'modal-frames') renderFramesUI();
-      if (id === 'modal-audio') renderAudioModalUI();
-    }
-
-    function closeModal(id) {
-      markUserActivity();
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add('hidden');
-      el.classList.remove('flex');
+      updateFurnSelBar();
     }
 
     function toggleStickerDrawer() {
       isStickerMode = !isStickerMode;
-      if (isStickerMode) {
-        isFurnMode = false;
-        document.getElementById('drawer-furn').classList.add('hidden');
-        document.getElementById('btn-furn-mode').classList.remove('is-on');
-        renderStickerTray();
-      }
+      if (isStickerMode && isFurnMode) toggleFurnDrawer();
       document.getElementById('drawer-stickers').classList.toggle('hidden', !isStickerMode);
       document.getElementById('btn-sticker-mode').classList.toggle('is-on', isStickerMode);
+      renderStickerTray();
     }
 
     function renderStickerTray() {
       const tray = document.getElementById('sticker-tray');
-      tray.innerHTML = state.stickerLib.map((item, idx) => {
+      tray.innerHTML = '';
+      state.stickerLib.forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'shrink-0 w-14 h-14 bg-[#FFF9F8] border-2 border-[#4A3533] rounded-xl p-1 flex flex-col items-center justify-center hover:bg-[#F4DFDC]';
         const src = item.type === 'pixel' ? createBadgePreviewUrl(item.key) : item.url;
-        return `
-          <div class="relative shrink-0 group">
-            <button onclick="placeStickerByIndex(${idx})" class="w-12 h-12 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] p-1.5 flex items-center justify-center active:bg-[#EBC8C4]" title="${item.label || ''}">
-              <img src="${src}" class="w-full h-full object-contain">
-            </button>
-          </div>`;
-      }).join('');
-    }
-
-    function placeStickerByIndex(idx) {
-      const item = state.stickerLib[idx];
-      if (item) placeStickerFromLib(item);
-    }
-
-    function placeStickerFromLib(item) {
-      placeStickerAt(item, lastCursorGrid.gx, lastCursorGrid.gy);
-    }
-
-    function placeStickerAt(item, gx, gy) {
-      const uid = 'st-' + Date.now();
-      state.placedStickers.push({
-        uid,
-        type: item.type || 'image',
-        key: item.key || '',
-        url: item.url || '',
-        gx, gy,
-        scale: 1.0,
-        flip: false
+        b.innerHTML = `<img src="${src}" class="w-10 h-10 object-contain" alt="${item.label}">`;
+        b.onclick = () => {
+          const uid = 'st-' + Date.now() + Math.floor(Math.random() * 999);
+          state.placedStickers.push({
+            uid,
+            type: item.type,
+            key: item.key,
+            url: item.url || '',
+            gx: Math.max(0.8, Math.min(8.8, lastCursorGrid.gx)),
+            gy: Math.max(0.8, Math.min(8.8, lastCursorGrid.gy)),
+            scale: 1.0,
+            flip: false
+          });
+          selStickerUid = uid;
+          saveState();
+          updateStickerEditBar();
+        };
+        tray.appendChild(b);
       });
-      selStickerUid = uid;
-      updateStickerEditBar();
-      saveState();
+    }
+
+    function handleStickerUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(f => {
+        readAndCompressImage(f, 160, (dataUrl) => {
+          state.stickerLib.push({ id: 'u-' + Date.now(), type: 'image', url: dataUrl, label: f.name });
+          saveState();
+          renderStickerTray();
+        });
+      });
     }
 
     function updateStickerEditBar() {
@@ -3861,125 +3738,120 @@
       const st = state.placedStickers.find(x => x.uid === selStickerUid);
       if (!st) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
-      document.getElementById('sticker-scale-range').value = st.scale || 1.0;
+      document.getElementById('sticker-scale-range').value = st.scale || 1;
     }
 
     function updateStickerScale() {
       const st = state.placedStickers.find(x => x.uid === selStickerUid);
-      if (st) { st.scale = parseFloat(document.getElementById('sticker-scale-range').value); saveState(); }
+      if (!st) return;
+      st.scale = parseFloat(document.getElementById('sticker-scale-range').value);
+      saveState();
     }
+
     function flipSelSticker() {
       const st = state.placedStickers.find(x => x.uid === selStickerUid);
-      if (st) { st.flip = !st.flip; saveState(); }
+      if (!st) return;
+      st.flip = !st.flip;
+      saveState();
     }
+
     function delSelSticker() {
       state.placedStickers = state.placedStickers.filter(x => x.uid !== selStickerUid);
       selStickerUid = null;
-      updateStickerEditBar();
       saveState();
+      updateStickerEditBar();
     }
+
     function clearAllStickers() {
       state.placedStickers = [];
       selStickerUid = null;
-      updateStickerEditBar();
       saveState();
+      updateStickerEditBar();
     }
-    function handleStickerUpload(e) {
-      const files = Array.from(e.target.files || []);
-      files.forEach(file => {
-        readAndCompressImage(file, 220, (url) => {
-          const item = { id: 'lib-' + Date.now() + Math.random(), type: 'image', url, label: '自繪貼紙' };
-          state.stickerLib.push(item);
-          renderStickerTray();
-          placeStickerFromLib(item);
-        });
+
+    /* ==========================================================================
+       11. 彈窗控制與各功能資料渲染
+       ========================================================================== */
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (id === 'modal-avatar') renderAvatarStudioUI();
+      if (id === 'modal-wallpaper') renderWallpaperGrid();
+      if (id === 'modal-audio') renderAudioModalUI();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openFramesModal() {
+      const titles = ['左牆大相框插畫', '右牆雕花畫框插畫'];
+      document.getElementById('modal-frames-title').textContent = titles[activeFrameIndex] || '雕花相框自訂插畫';
+      const grid = document.getElementById('frames-upload-grid');
+      const idx = activeFrameIndex;
+      const cur = (state.frameArts && state.frameArts[idx]) || '';
+      grid.innerHTML = `
+        <div class="w-56 bg-[#FFF9F8] border-2 border-[#4A3533] rounded-2xl p-3 flex flex-col items-center gap-2.5">
+          <span class="text-xs font-bold">${titles[idx] || '相框'}</span>
+          <div class="w-full h-36 bg-[#FEF2F1] border-2 border-[#BFA9A6] rounded-xl overflow-hidden flex items-center justify-center">
+            ${cur ? `<img src="${cur}" class="max-w-full max-h-full object-contain">` : `<span class="text-[11px] text-[#987470]">尚未上傳</span>`}
+          </div>
+          <label class="w-full py-1.5 text-center rounded-xl bg-[#F7D275] border-2 border-[#4A3533] text-xs font-bold cursor-pointer">
+            <span>上傳新插畫</span>
+            <input type="file" accept="image/*" onchange="handleFrameArtUpload(event, ${idx})" class="hidden">
+          </label>
+          ${cur ? `<button onclick="clearFrameArt(${idx})" class="text-[11px] text-[#987470] underline">清空恢復預設</button>` : ''}
+        </div>`;
+      openModal('modal-frames');
+    }
+
+    function handleFrameArtUpload(e, idx) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      readAndCompressImage(file, 360, (dataUrl) => {
+        if (!Array.isArray(state.frameArts)) state.frameArts = ['', '', ''];
+        state.frameArts[idx] = dataUrl;
+        saveState();
+        openFramesModal();
       });
     }
 
-    function renderAvatarStudioUI() {
-      const av = state.avatar;
-      document.getElementById('inp-hair-color').value = av.hairColor;
-      document.getElementById('inp-tip-color').value = av.tipColor;
-      document.getElementById('sel-grad-mode').value = av.gradientMode;
-      document.getElementById('inp-outfit-color').value = av.outfitColor;
-      document.getElementById('inp-ribbon-color').value = av.ribbonColor || '#6D4E4B';
-      document.getElementById('inp-eye-color').value = av.eyeColor;
-      document.getElementById('chk-hold-bear').checked = !!av.holdBear;
-      document.getElementById('chk-star-pin').checked = av.starPin !== false;
-
-      const hasCustom = !!(av.customSpriteUrl || av.customSitUrl || av.customSleepUrl);
-      document.getElementById('btn-clear-sprite').classList.toggle('hidden', !hasCustom);
-
-      const sc = av.customSpriteScale || 1.0;
-      document.getElementById('inp-sprite-scale').value = sc;
-      document.getElementById('lbl-sprite-scale').textContent = sc.toFixed(2) + 'x';
-
-      const sitSc = av.customSitScale || 1.0;
-      document.getElementById('inp-sit-scale').value = sitSc;
-      document.getElementById('lbl-sit-scale').textContent = sitSc.toFixed(2) + 'x';
-
-      const slSc = av.customSleepScale || 1.0;
-      document.getElementById('inp-sleep-scale').value = slSc;
-      document.getElementById('lbl-sleep-scale').textContent = slSc.toFixed(2) + 'x';
-
-      const bangsOpts = [{ id: 'wispy', name: '空氣八字' }, { id: 'hime', name: '姬髮公主' }, { id: 'blunt', name: '齊瀏海' }];
-      document.getElementById('grid-bangs').innerHTML = bangsOpts.map(o => `
-        <button onclick="updateAvatarOpt('bangs', '${o.id}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.bangs === o.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${o.name}</button>
-      `).join('');
-
-      const hairOpts = [{ id: 'longwave', name: '波浪捲長髮' }, { id: 'lowtwins', name: '低雙馬尾' }, { id: 'twintails', name: '高雙馬尾' }, { id: 'bob', name: '內彎短髮' }];
-      document.getElementById('grid-hairstyle').innerHTML = hairOpts.map(o => `
-        <button onclick="updateAvatarOpt('hairstyle', '${o.id}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.hairstyle === o.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${o.name}</button>
-      `).join('');
-
-      const outfitOpts = [{ id: 'lolita', name: '蛋糕洛麗塔' }, { id: 'nightgown', name: '蕾絲睡裙' }, { id: 'apron', name: '圍裙洋裝' }];
-      document.getElementById('grid-outfit').innerHTML = outfitOpts.map(o => `
-        <button onclick="updateAvatarOpt('outfit', '${o.id}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.outfit === o.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${o.name}</button>
-      `).join('');
-
-      const renderSwatches = (elId, prop, colors) => {
-        document.getElementById(elId).innerHTML = colors.map(c =>
-          `<button onclick="updateAvatarOpt('${prop}', '${c}')" class="w-4 h-4 rounded-full border border-[#4A3533]" style="background:${c};"></button>`
-        ).join('');
-      };
-      renderSwatches('swatches-hair', 'hairColor', ['#7A6363', '#4A3533', '#B58E8A', '#F3D2D8', '#332C3D']);
-      renderSwatches('swatches-tip', 'tipColor', ['#F3B4C2', '#998284', '#FEF2F1', '#D4A3FF', '#F7D275']);
-      renderSwatches('swatches-outfit', 'outfitColor', ['#FFF9F8', '#E59AA8', '#987470', '#4A3E42']);
-      renderSwatches('swatches-ribbon', 'ribbonColor', ['#6D4E4B', '#4A3E42', '#D96B84', '#5A4D7B']);
-      renderSwatches('swatches-eye', 'eyeColor', ['#7A6378', '#4A6FA5', '#8C5E4F', '#C96B84', '#5B8C6E']);
-    }
-
-    function updateAvatarOpt(key, val) {
-      state.avatar[key] = val;
+    function clearFrameArt(idx) {
+      if (state.frameArts) state.frameArts[idx] = '';
       saveState();
-      renderAvatarStudioUI();
+      openFramesModal();
     }
 
     function handleCustomSpriteUpload(e) {
-      const f = e.target.files[0];
+      const f = e.target.files?.[0];
       if (!f) return;
-      readAndCompressImage(f, 320, (url) => {
-        state.avatar.customSpriteUrl = url;
+      readAndCompressImage(f, 360, (dataUrl) => {
+        state.avatar.customSpriteUrl = dataUrl;
         saveState();
         renderAvatarStudioUI();
       });
     }
 
     function handleCustomSitUpload(e) {
-      const f = e.target.files[0];
+      const f = e.target.files?.[0];
       if (!f) return;
-      readAndCompressImage(f, 320, (url) => {
-        state.avatar.customSitUrl = url;
+      readAndCompressImage(f, 360, (dataUrl) => {
+        state.avatar.customSitUrl = dataUrl;
         saveState();
         renderAvatarStudioUI();
       });
     }
 
     function handleCustomSleepUpload(e) {
-      const f = e.target.files[0];
+      const f = e.target.files?.[0];
       if (!f) return;
-      readAndCompressImage(f, 320, (url) => {
-        state.avatar.customSleepUrl = url;
+      readAndCompressImage(f, 360, (dataUrl) => {
+        state.avatar.customSleepUrl = dataUrl;
         saveState();
         renderAvatarStudioUI();
       });
@@ -3993,57 +3865,134 @@
       renderAvatarStudioUI();
     }
 
+    const HAIR_SWATCHES = ['#7A6363', '#4A3533', '#2B1F2E', '#BFA9A6', '#E59AA8', '#6B82A8'];
+    const TIP_SWATCHES = ['#F3B4C2', '#F7D275', '#B9A3D6', '#A7D8E8', '#EBC8C4'];
+    const OUTFIT_SWATCHES = ['#FFF9F8', '#EBC8C4', '#4A3533', '#987470', '#D8E6F2'];
+    const RIBBON_SWATCHES = ['#6D4E4B', '#241615', '#D96B84', '#F7D275', '#8C625E'];
+    const EYE_SWATCHES = ['#7A6378', '#4A3533', '#5C82A6', '#A65C75', '#C99B42'];
+
+    function renderAvatarStudioUI() {
+      const av = state.avatar;
+      document.getElementById('chk-star-pin').checked = av.starPin !== false;
+      document.getElementById('chk-hold-bear').checked = !!av.holdBear;
+      document.getElementById('inp-hair-color').value = av.hairColor || '#7A6363';
+      document.getElementById('inp-tip-color').value = av.tipColor || '#F3B4C2';
+      document.getElementById('inp-outfit-color').value = av.outfitColor || '#FFF9F8';
+      document.getElementById('inp-ribbon-color').value = av.ribbonColor || '#6D4E4B';
+      document.getElementById('inp-eye-color').value = av.eyeColor || '#7A6378';
+      document.getElementById('sel-grad-mode').value = av.gradientMode || 'gradient';
+
+      document.getElementById('btn-clear-sprite').classList.toggle('hidden', !av.customSpriteUrl && !av.customSitUrl && !av.customSleepUrl);
+
+      document.getElementById('inp-sprite-scale').value = av.customSpriteScale || 1.0;
+      document.getElementById('lbl-sprite-scale').textContent = (av.customSpriteScale || 1.0).toFixed(2) + 'x';
+      document.getElementById('inp-sit-scale').value = av.customSitScale || 1.0;
+      document.getElementById('lbl-sit-scale').textContent = (av.customSitScale || 1.0).toFixed(2) + 'x';
+      document.getElementById('inp-sleep-scale').value = av.customSleepScale || 1.0;
+      document.getElementById('lbl-sleep-scale').textContent = (av.customSleepScale || 1.0).toFixed(2) + 'x';
+
+      const bangs = [['wispy', '空氣碎瀏海'], ['blunt', '日系齊瀏海'], ['hime', '公主切']];
+      document.getElementById('grid-bangs').innerHTML = bangs.map(([k, lb]) =>
+        `<button onclick="updateAvatarOpt('bangs','${k}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.bangs === k ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${lb}</button>`
+      ).join('');
+
+      const styles = [['longwave', '長捲髮'], ['bob', '鮑伯短髮'], ['twintails', '雙馬尾'], ['lowtwins', '低雙馬尾']];
+      document.getElementById('grid-hairstyle').innerHTML = styles.map(([k, lb]) =>
+        `<button onclick="updateAvatarOpt('hairstyle','${k}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.hairstyle === k ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${lb}</button>`
+      ).join('');
+
+      const outfits = [['lolita', '蛋糕荷葉裙'], ['nightgown', '星光睡袍'], ['apron', '圍裙女僕']];
+      document.getElementById('grid-outfit').innerHTML = outfits.map(([k, lb]) =>
+        `<button onclick="updateAvatarOpt('outfit','${k}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.outfit === k ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${lb}</button>`
+      ).join('');
+
+      const drawSw = (id, list, key) => {
+        document.getElementById(id).innerHTML = list.map(c =>
+          `<button onclick="updateAvatarOpt('${key}','${c}')" class="w-4 h-4 rounded-full border border-[#4A3533]" style="background:${c};"></button>`
+        ).join('');
+      };
+      drawSw('swatches-hair', HAIR_SWATCHES, 'hairColor');
+      drawSw('swatches-tip', TIP_SWATCHES, 'tipColor');
+      drawSw('swatches-outfit', OUTFIT_SWATCHES, 'outfitColor');
+      drawSw('swatches-ribbon', RIBBON_SWATCHES, 'ribbonColor');
+      drawSw('swatches-eye', EYE_SWATCHES, 'eyeColor');
+      renderAvatarPreview();
+    }
+
+    function updateAvatarOpt(k, v) {
+      state.avatar[k] = v;
+      saveState();
+      renderAvatarStudioUI();
+    }
+
     function resetAvatarDefault() {
       state.avatar = { ...DEFAULT_AVATAR };
       saveState();
       renderAvatarStudioUI();
     }
 
-    function renderWallpaperUI() {
-      const items = [
-        { id: 'argyle', name: '煙燻粉棕斜菱格' },
-        { id: 'lace-ribbon', name: '草莓牛奶雙色條紋' },
-        { id: 'cocoa-plaid', name: '那不勒斯可可格紋' },
-        { id: 'starry', name: '星夜可可金星點' },
-        { id: 'vanilla', name: '純白香草蕾絲壁' }
-      ];
-      document.getElementById('wallpaper-grid').innerHTML = items.map(it => `
-        <button onclick="setWallpaper('${it.id}')" class="p-3 rounded-xl border-2 text-xs font-bold ${state.wallpaperType === it.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FFF9F8] border-[#BFA9A6]'}">
-          ${it.name}
-        </button>
-      `).join('');
+    const WP_LIST = [
+      ['argyle', '經典菱格'], ['lace-ribbon', '粉白直條'], ['cocoa-plaid', '可可格紋'],
+      ['starry', '暗夜星空'], ['vanilla', '香草純白'], ['custom', '自訂圖片']
+    ];
+    function renderWallpaperGrid() {
+      document.getElementById('wallpaper-grid').innerHTML = WP_LIST.map(([k, nm]) =>
+        `<button onclick="setWallpaper('${k}')" class="py-3 rounded-xl border-2 text-xs font-bold ${state.wallpaperType === k ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FFF9F8] border-[#BFA9A6]'}">${nm}</button>`
+      ).join('');
     }
-    function setWallpaper(id) {
-      state.wallpaperType = id;
-      saveState();
-      renderWallpaperUI();
-    }
+    function setWallpaper(k) { state.wallpaperType = k; saveState(); renderWallpaperGrid(); }
     function handleWallpaperUpload(e) {
-      const f = e.target.files[0];
+      const f = e.target.files?.[0];
       if (!f) return;
-      readAndCompressImage(f, 480, (url) => {
-        state.customWallpaperUrl = url;
+      readAndCompressImage(f, 512, (dataUrl) => {
+        state.customWallpaperUrl = dataUrl;
         state.wallpaperType = 'custom';
         saveState();
-        renderWallpaperUI();
+        renderWallpaperGrid();
       });
     }
 
-    function getDefaultPortraitSvg() {
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 36 36" shape-rendering="crispEdges"><rect width="36" height="36" fill="#FEF2F1"/><rect x="8" y="6" width="20" height="22" fill="#7A6363"/><rect x="10" y="10" width="16" height="14" fill="#FCE5DC"/><rect x="12" y="16" width="3" height="4" fill="#7A6378"/><rect x="21" y="16" width="3" height="4" fill="#7A6378"/><rect x="11" y="25" width="14" height="9" fill="#FFF9F8"/><rect x="17" y="26" width="2" height="4" fill="#6D4E4B"/></svg>'
-      );
+    function openCharModal() {
+      const ch = state.character;
+      document.getElementById('oc-name').value = ch.name || '';
+      document.getElementById('oc-title').value = ch.title || '';
+      document.getElementById('oc-skill').value = ch.skill || '';
+      document.getElementById('oc-likes').value = ch.likes || '';
+      document.getElementById('oc-quote').value = ch.quote || '';
+      document.getElementById('oc-story').value = ch.story || '';
+      updatePortraitImg();
+      openModal('modal-character');
     }
-    function renderCharFormUI() {
-      const c = state.character;
-      document.getElementById('oc-name').value = c.name;
-      document.getElementById('oc-title').value = c.title;
-      document.getElementById('oc-skill').value = c.skill;
-      document.getElementById('oc-likes').value = c.likes;
-      document.getElementById('oc-quote').value = c.quote;
-      document.getElementById('oc-story').value = c.story;
-      document.getElementById('oc-portrait-img').src = c.portraitUrl || getDefaultPortraitSvg();
+
+    function updatePortraitImg() {
+      const imgEl = document.getElementById('oc-portrait-img');
+      if (state.character.portraitUrl) {
+        imgEl.src = state.character.portraitUrl;
+      } else {
+        const c = document.createElement('canvas');
+        c.width = 160; c.height = 160;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = PAL.cream;
+        ctx.fillRect(0, 0, 160, 160);
+        ctx.save();
+        ctx.scale(1.65, 1.65);
+        drawPixelGirlSprite(ctx, 48, 72, state.avatar, 0, 0, false);
+        ctx.restore();
+        imgEl.src = c.toDataURL();
+      }
     }
+
+    function handlePortraitUpload(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      readAndCompressImage(f, 400, (dataUrl) => {
+        state.character.portraitUrl = dataUrl;
+        saveState();
+        updatePortraitImg();
+      });
+    }
+
     function saveCharForm() {
       state.character.name = document.getElementById('oc-name').value;
       state.character.title = document.getElementById('oc-title').value;
@@ -4053,895 +4002,816 @@
       state.character.story = document.getElementById('oc-story').value;
       saveState();
     }
-    function handlePortraitUpload(e) {
-      const f = e.target.files[0];
-      if (!f) return;
-      readAndCompressImage(f, 400, (url) => {
-        state.character.portraitUrl = url;
-        saveState();
-        renderCharFormUI();
-      });
-    }
 
     function exportCharCardPNG() {
       const c = document.createElement('canvas');
-      c.width = 760; c.height = 460;
+      c.width = 960;
+      c.height = 600;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#FEF2F1'; ctx.fillRect(0, 0, 760, 460);
-      ctx.strokeStyle = '#4A3533'; ctx.lineWidth = 8; ctx.strokeRect(12, 12, 736, 436);
-      ctx.fillStyle = '#F4DFDC'; ctx.fillRect(24, 24, 712, 56);
-      ctx.fillStyle = '#4A3533'; ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('OC 角色設定卡 — ' + (state.character.name || '未命名'), 44, 60);
-      ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#6D4E4B';
-      ctx.fillText('稱號：' + state.character.title, 44, 118);
-      ctx.fillText('專長：' + state.character.skill, 44, 152);
-      ctx.fillText('喜好：' + state.character.likes, 44, 186);
-      ctx.fillText('語錄：' + state.character.quote, 44, 224);
-      const a = document.createElement('a');
-      a.download = 'OC_Card.png';
-      a.href = c.toDataURL('image/png');
-      a.click();
+
+      ctx.fillStyle = '#FEF2F1';
+      ctx.fillRect(0, 0, 960, 600);
+      ctx.strokeStyle = 'rgba(191, 169, 166, 0.22)';
+      ctx.lineWidth = 2;
+      for (let i = -600; i < 1200; i += 48) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 600, 600); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i + 600, 0); ctx.lineTo(i, 600); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#4A3533';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(20, 20, 920, 560);
+      ctx.strokeStyle = '#F7D275';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 32, 896, 536);
+
+      ctx.fillStyle = '#FFF9F8';
+      ctx.fillRect(56, 60, 310, 480);
+      ctx.strokeStyle = '#4A3533';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(56, 60, 310, 480);
+
+      const finishCard = () => {
+        const ch = state.character;
+        ctx.fillStyle = '#6D4E4B';
+        ctx.fillRect(398, 66, 502, 54);
+        ctx.fillStyle = '#FEF2F1';
+        ctx.font = 'bold 28px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(ch.name || '榛葉', 418, 102);
+
+        ctx.font = 'bold 16px "Zen Maru Gothic", sans-serif';
+        ctx.fillStyle = '#F7D275';
+        ctx.fillText(ch.title || 'Cocoa / 星辰夢境少女', 540, 100);
+
+        const drawField = (label, val, y) => {
+          ctx.fillStyle = '#987470';
+          ctx.font = 'bold 15px "Zen Maru Gothic", sans-serif';
+          ctx.fillText(label, 404, y);
+          ctx.fillStyle = '#4A3533';
+          ctx.font = 'bold 18px "Zen Maru Gothic", sans-serif';
+          ctx.fillText(val || '-', 404, y + 26);
+        };
+        drawField('專長 / 能力', ch.skill, 162);
+        drawField('代表物與喜好', ch.likes, 224);
+
+        ctx.fillStyle = '#FFF9F8';
+        ctx.fillRect(404, 274, 492, 68);
+        ctx.fillStyle = '#6D4E4B';
+        ctx.fillRect(404, 274, 6, 68);
+        ctx.font = 'italic bold 16px "Noto Serif TC", serif';
+        ctx.fillStyle = '#6D4E4B';
+        const q = ch.quote || '';
+        ctx.fillText(q.slice(0, 28), 422, 304);
+        if (q.length > 28) ctx.fillText(q.slice(28, 56), 422, 328);
+
+        ctx.fillStyle = '#987470';
+        ctx.font = 'bold 15px "Zen Maru Gothic", sans-serif';
+        ctx.fillText('背景故事與睡夢穿越設定', 404, 378);
+        ctx.fillStyle = '#4A3533';
+        ctx.font = '16px "Zen Maru Gothic", sans-serif';
+        const story = ch.story || '';
+        let lineY = 408;
+        for (let i = 0; i < story.length && lineY < 516; i += 27) {
+          ctx.fillText(story.slice(i, i + 27), 404, lineY);
+          lineY += 26;
+        }
+
+        const link = document.createElement('a');
+        link.download = `${ch.name || 'OC'}_角色設定卡.png`;
+        link.href = c.toDataURL('image/png');
+        link.click();
+      };
+
+      const portUrl = document.getElementById('oc-portrait-img').src;
+      const im = new Image();
+      im.onload = () => {
+        const nw = im.naturalWidth || 200;
+        const nh = im.naturalHeight || 200;
+        const r = Math.min(280 / nw, 420 / nh);
+        const dw = nw * r, dh = nh * r;
+        ctx.drawImage(im, 56 + (310 - dw) * 0.5, 60 + (480 - dh) * 0.5, dw, dh);
+        finishCard();
+      };
+      im.onerror = finishCard;
+      im.src = portUrl;
     }
 
-    function renderAncientUI() {
-      document.getElementById('custom-books-row').innerHTML = (state.customBooks || []).map(b => `
-        <div class="relative w-14 h-20 rounded-lg border-2 border-[#4A3533] overflow-hidden shrink-0">
-          <img src="${b.url}" class="w-full h-full object-cover">
-          ${IS_OWNER ? `<button onclick="delBookCover('${b.id}')" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] px-1">✕</button>` : ''}
-        </div>
-      `).join('');
-
-      document.getElementById('ancient-list').innerHTML = state.ancientNotes.map(n => `
-        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-1.5">
-          <div class="flex justify-between items-center">
-            <span class="font-bold text-xs text-[#6D4E4B]">${n.source}</span>
-            ${IS_OWNER ? `<button onclick="delAncientNote(${n.id})" class="text-xs text-[#987470] font-bold">✕</button>` : ''}
-          </div>
-          <p class="font-serif-tc font-bold text-xs bg-[#FEF2F1] p-2 rounded-lg">${n.orig}</p>
-          <p class="text-xs leading-relaxed">${n.trans}</p>
-          <p class="text-[11px] font-bold text-[#987470]">線索：${n.clue}</p>
-        </div>
-      `).join('');
+    function playBookAnimThenModal() {
+      const ov = document.getElementById('book-anim-overlay');
+      const box = document.getElementById('book-3d-box');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+      box.classList.remove('book-opened');
+      setTimeout(() => box.classList.add('book-opened'), 120);
+      setTimeout(() => {
+        ov.classList.add('hidden'); ov.classList.remove('flex');
+        renderAncientList();
+        renderCustomBooksRow();
+        openModal('modal-ancient');
+      }, 1100);
     }
+
     function handleBookCoverUpload(e) {
-      const f = e.target.files[0];
+      const f = e.target.files?.[0];
       if (!f) return;
-      readAndCompressImage(f, 200, (url) => {
-        if (!state.customBooks) state.customBooks = [];
-        if (state.customBooks.length >= 3) state.customBooks.shift();
-        state.customBooks.push({ id: 'bk-' + Date.now(), url });
+      if (state.customBooks.length >= 3) return;
+      readAndCompressImage(f, 180, (dataUrl) => {
+        state.customBooks.push({ id: 'bk-' + Date.now(), url: dataUrl });
         saveState();
-        renderAncientUI();
+        renderCustomBooksRow();
       });
     }
-    function delBookCover(id) {
-      state.customBooks = state.customBooks.filter(b => b.id !== id);
-      saveState();
-      renderAncientUI();
+
+    function renderCustomBooksRow() {
+      const el = document.getElementById('custom-books-row');
+      el.innerHTML = state.customBooks.map(b => `
+        <div class="relative shrink-0 w-16 h-20 rounded border-2 border-[#4A3533] overflow-hidden bg-[#FEF2F1]">
+          <img src="${b.url}" class="w-full h-full object-cover">
+          ${IS_OWNER ? `<button onclick="delCustomBook('${b.id}')" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] px-1">✕</button>` : ''}
+        </div>`).join('');
+    }
+    function delCustomBook(id) {
+      state.customBooks = state.customBooks.filter(x => x.id !== id);
+      saveState(); renderCustomBooksRow();
+    }
+
+    function renderAncientList() {
+      document.getElementById('ancient-list').innerHTML = state.ancientNotes.map(n => `
+        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between font-bold text-[#6D4E4B]">
+            <span>${n.source}</span>
+            ${IS_OWNER ? `<button onclick="delAncientNote(${n.id})" class="text-[#987470]">✕</button>` : ''}
+          </div>
+          <div class="font-serif-tc bg-[#FEF2F1] p-2 rounded border border-[#EBC8C4]">${n.orig}</div>
+          <p class="leading-relaxed"><strong>譯文：</strong>${n.trans}</p>
+          <p class="text-[#6D4E4B] font-bold">線索：${n.clue}</p>
+        </div>`).join('');
     }
     function addAncientNote() {
       const src = document.getElementById('anc-source').value.trim();
       const orig = document.getElementById('anc-orig').value.trim();
       if (!src || !orig) return;
       state.ancientNotes.unshift({
-        id: Date.now(),
-        source: src,
-        orig,
+        id: Date.now(), source: src, orig,
         trans: document.getElementById('anc-trans').value.trim(),
         clue: document.getElementById('anc-clue').value.trim()
       });
+      saveState(); renderAncientList();
       document.getElementById('anc-source').value = '';
       document.getElementById('anc-orig').value = '';
-      document.getElementById('anc-trans').value = '';
-      document.getElementById('anc-clue').value = '';
-      saveState();
-      renderAncientUI();
     }
     function delAncientNote(id) {
-      state.ancientNotes = state.ancientNotes.filter(n => n.id !== id);
-      saveState();
-      renderAncientUI();
+      state.ancientNotes = state.ancientNotes.filter(x => x.id !== id);
+      saveState(); renderAncientList();
     }
 
-    function renderWorldsUI() {
-      document.getElementById('worlds-list').innerHTML = state.dreamWorlds.map(w => `
-        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl overflow-hidden flex flex-col">
-          <div class="relative cursor-pointer" onclick="openWorldView(${w.id})">
-            <img src="${w.image}" class="w-full h-32 object-cover bg-[#241615]">
-            <span class="absolute bottom-2 right-2 bg-[#4A3533]/85 text-[#FEF2F1] text-[10px] font-bold px-2 py-0.5 rounded-full">點擊查看大圖</span>
-          </div>
-          <div class="p-3 space-y-1">
-            <div class="flex justify-between items-center">
-              <h4 class="font-bold text-xs">${w.name}</h4>
-              ${IS_OWNER ? `<button onclick="delDreamWorld(${w.id})" class="text-xs text-[#987470] font-bold">✕</button>` : ''}
-            </div>
-            <p class="text-[11px] font-bold text-[#987470]">${w.tag} ・ ${w.trigger}</p>
-            <p class="text-xs leading-relaxed">${w.desc}</p>
-          </div>
-        </div>
-      `).join('');
+    function handleWorldImgSelect(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      readAndCompressImage(f, 360, (dataUrl) => {
+        pendingWorldImg = dataUrl;
+        document.getElementById('w-img-label').textContent = '已選擇插畫';
+      });
     }
-    function openWorldView(id) {
+
+    function openWorldsModal() { renderWorldsList(); openModal('modal-worlds'); }
+    function renderWorldsList() {
+      document.getElementById('worlds-list').innerHTML = state.dreamWorlds.map(w => `
+        <div class="bg-[#FFF9F8] border-2 border-[#4A3533] rounded-2xl overflow-hidden text-xs flex flex-col">
+          ${w.image ? `<img src="${w.image}" onclick="openWorldDetail(${w.id})" class="w-full h-32 object-cover border-b-2 border-[#4A3533] cursor-pointer">` : ''}
+          <div class="p-3 space-y-1 flex-1 flex flex-col">
+            <div class="flex justify-between font-bold text-[#4A3533]">
+              <span onclick="openWorldDetail(${w.id})" class="cursor-pointer underline">${w.name}</span>
+              ${IS_OWNER ? `<button onclick="delDreamWorld(${w.id})" class="text-[#987470]">✕</button>` : ''}
+            </div>
+            <span class="inline-block w-fit px-2 py-0.5 bg-[#F4DFDC] rounded-full text-[10px] font-bold">${w.tag}</span>
+            <p class="text-[11px] leading-relaxed text-[#6D4E4B] pt-1 flex-1">${w.desc}</p>
+            <button onclick="openWorldDetail(${w.id})" class="mt-2 py-1 rounded-lg bg-[#FEF2F1] border border-[#4A3533] text-[10px] font-bold">放大檢視</button>
+          </div>
+        </div>`).join('');
+    }
+    function openWorldDetail(id) {
       const w = state.dreamWorlds.find(x => x.id === id);
       if (!w) return;
       document.getElementById('wv-title').textContent = w.name;
-      document.getElementById('wv-img').src = w.image;
+      document.getElementById('wv-img').src = w.image || '';
       document.getElementById('wv-tag').textContent = w.tag;
-      document.getElementById('wv-trigger').textContent = '入夢契機：' + w.trigger;
+      document.getElementById('wv-trigger').textContent = '入夢契機：' + (w.trigger || '自由入夢');
       document.getElementById('wv-desc').textContent = w.desc;
       openModal('modal-world-view');
-    }
-    function handleWorldImgSelect(e) {
-      const f = e.target.files[0];
-      if (!f) return;
-      readAndCompressImage(f, 400, (url) => {
-        pendingWorldImg = url;
-        document.getElementById('w-img-label').textContent = '已選圖片';
-      });
     }
     function addDreamWorld() {
       const name = document.getElementById('w-name').value.trim();
       if (!name) return;
       state.dreamWorlds.unshift({
-        id: Date.now(),
-        name,
-        tag: document.getElementById('w-tag').value.trim() || '未知星域',
-        trigger: document.getElementById('w-trigger').value.trim() || '枕邊打盹',
-        desc: document.getElementById('w-desc').value.trim(),
-        image: pendingWorldImg || defaultState.dreamWorlds[0].image
+        id: Date.now(), name,
+        tag: document.getElementById('w-tag').value.trim() || '夢境',
+        trigger: document.getElementById('w-trigger').value.trim() || '睡夢',
+        desc: document.getElementById('w-desc').value.trim() || '',
+        image: pendingWorldImg || ''
       });
       pendingWorldImg = '';
-      document.getElementById('w-name').value = '';
-      document.getElementById('w-tag').value = '';
-      document.getElementById('w-trigger').value = '';
-      document.getElementById('w-desc').value = '';
       document.getElementById('w-img-label').textContent = '+ 上傳世界插畫';
-      saveState();
-      renderWorldsUI();
+      saveState(); renderWorldsList();
     }
     function delDreamWorld(id) {
-      state.dreamWorlds = state.dreamWorlds.filter(w => w.id !== id);
-      saveState();
-      renderWorldsUI();
+      state.dreamWorlds = state.dreamWorlds.filter(x => x.id !== id);
+      saveState(); renderWorldsList();
     }
 
-    function renderBearUI() {
+    function openBearModal() { renderBearGrid(); openModal('modal-bear'); }
+    function renderBearGrid() {
       const presets = [
-        { id: 'bear-classic', name: '經典可可棕熊' },
-        { id: 'bear-bow', name: '草莓緞帶小熊' },
-        { id: 'bear-milk', name: '奶油奶茶小熊' }
+        { id: 'bear-classic', label: '經典咖啡熊' },
+        { id: 'bear-milk', label: '奶茶熊' },
+        { id: 'bear-bow', label: '粉緞帶熊' },
+        { id: 'bear-scarf', label: '暖圍巾熊' }
       ];
-      const all = [...presets, ...(state.customBears || [])];
-      document.getElementById('bear-grid').innerHTML = all.map(b => `
-        <button onclick="selectBear('${b.id}')" class="p-3 rounded-xl border-2 text-xs font-bold flex flex-col items-center gap-1 ${state.selectedBearId === b.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FFF9F8] border-[#BFA9A6]'}">
-          <span>${b.name}</span>
-        </button>
-      `).join('');
+      let html = presets.map(b =>
+        `<button onclick="selectBear('${b.id}')" class="p-3 rounded-xl border-2 text-xs font-bold ${state.selectedBearId === b.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FFF9F8] border-[#BFA9A6]'}">${b.label}</button>`
+      ).join('');
+      html += state.customBears.map(b =>
+        `<button onclick="selectBear('${b.id}')" class="p-2 rounded-xl border-2 flex flex-col items-center ${state.selectedBearId === b.id ? 'bg-[#F4DFDC] border-[#4A3533]' : 'bg-[#FFF9F8] border-[#BFA9A6]'}">
+          <img src="${b.url}" class="w-12 h-12 object-contain"><span class="text-[10px] font-bold">自繪小熊</span>
+        </button>`
+      ).join('');
+      document.getElementById('bear-grid').innerHTML = html;
     }
-    function selectBear(id) {
-      state.selectedBearId = id;
-      saveState();
-      renderBearUI();
-    }
+    function selectBear(id) { state.selectedBearId = id; saveState(); renderBearGrid(); }
     function handleBearUpload(e) {
-      const f = e.target.files[0];
+      const f = e.target.files?.[0];
       if (!f) return;
-      readAndCompressImage(f, 220, (url) => {
+      readAndCompressImage(f, 180, (dataUrl) => {
         const id = 'cb-' + Date.now();
-        if (!state.customBears) state.customBears = [];
-        state.customBears.push({ id, name: '自繪小熊', url });
+        state.customBears.push({ id, url: dataUrl });
         state.selectedBearId = id;
-        saveState();
-        renderBearUI();
+        saveState(); renderBearGrid();
       });
     }
 
     const CHOCOS = [
-      { id: 0, name: '海鹽焦糖生巧', color: '#6D4E4B', msg: '大吉：今天抱著小熊打盹，會夢見靈感滿滿的星夜古書閣。' },
-      { id: 1, name: '草莓白巧心型', color: '#E59AA8', msg: '吉兆：適合翻開書桌筆記本，寫下新的少女故事與幻想設定。' },
-      { id: 2, name: '金箔榛果松露', color: '#987470', msg: '幸運：窗邊黃銅渾天儀正在閃耀，新世界的星圖即將解鎖。' },
-      { id: 3, name: '72%醇苦可可', color: '#4A3533', msg: '靜謐：點亮暖黃檯燈喝杯熱可可，最適合專心解讀古文殘卷。' },
-      { id: 4, name: '玫瑰覆盆子夾心', color: '#D96B84', msg: '甜美：為小屋換上新壁紙或擺飾，會帶來整天的好心情。' },
-      { id: 5, name: '香草奶油方塊', color: '#FEF2F1', msg: '安眠：今夜會在軟綿綿的蕾絲被窩裡做一場溫柔又甜甜的長夢。' }
+      { n: '草莓夾心', f: '大吉：今天畫線稿一次到位，手感超順！' },
+      { n: '海鹽焦糖', f: '吉：會夢見充滿星光與古書的溫柔世界。' },
+      { n: '70% 生巧', f: '大吉：古文破譯與創作靈感大爆發！' },
+      { n: '抹茶白巧', f: '中吉：記得泡杯熱茶休息一下。' },
+      { n: '香檳可可', f: '大吉：與可愛事物相遇的好日子！' },
+      { n: '榛果松露', f: '吉：抱著棕色小熊打盹會有好夢。' }
     ];
-    function renderChocoUI() {
-      document.getElementById('choco-grid').innerHTML = CHOCOS.map(ch => {
-        const eaten = state.eatenChocos.includes(ch.id);
-        return `
-          <button onclick="eatChoco(${ch.id})" class="h-16 rounded-xl border-2 border-[#BFA9A6] flex flex-col items-center justify-center p-1 text-center ${eaten ? 'opacity-30 bg-[#241615]' : 'bg-[#FFF9F8]'}" ${eaten ? 'disabled' : ''}>
-            <span class="w-6 h-6 rounded-full border border-[#4A3533] mb-1" style="background:${ch.color};"></span>
-            <span class="text-[10px] font-bold text-[#4A3533]">${eaten ? '已品嚐' : ch.name}</span>
-          </button>`;
+    function openChocoModal() { renderChocoGrid(); openModal('modal-choco'); }
+    function renderChocoGrid() {
+      document.getElementById('choco-grid').innerHTML = CHOCOS.map((c, i) => {
+        const eaten = state.eatenChocos.includes(i);
+        return eaten
+          ? `<div class="h-14 rounded-xl bg-[#241615]/50 border border-[#987470]/30"></div>`
+          : `<button onclick="eatChoco(${i})" class="h-14 rounded-xl bg-[#6D4E4B] border-2 border-[#FEF2F1] text-[#FEF2F1] text-[11px] font-bold active:scale-95">${c.n}</button>`;
       }).join('');
     }
-    function eatChoco(id) {
-      const ch = CHOCOS.find(x => x.id === id);
-      if (!ch) return;
-      state.eatenChocos.push(id);
-      document.getElementById('choco-fortune').textContent = ch.msg;
-      saveState();
-      renderChocoUI();
+    function eatChoco(i) {
+      if (!state.eatenChocos.includes(i)) state.eatenChocos.push(i);
+      document.getElementById('choco-fortune').textContent = CHOCOS[i].f;
+      saveState(); renderChocoGrid();
     }
-    function refillChocos() {
-      state.eatenChocos = [];
-      document.getElementById('choco-fortune').textContent = '手工巧克力禮盒已重新補滿';
-      saveState();
-      renderChocoUI();
-    }
-
-    function renderFramesUI() {
-      const titleEl = document.getElementById('modal-frames-title');
-      if (titleEl) {
-        titleEl.textContent = activeFrameIndex === 1 ? '右牆雕花畫框自訂插畫' : '左牆雕花大相框自訂插畫';
-      }
-      const art = (state.frameArts && state.frameArts[activeFrameIndex]) || '';
-      document.getElementById('frames-upload-grid').innerHTML = `
-        <div class="flex flex-col items-center gap-2 bg-[#FFF9F8] p-3 rounded-xl border-2 border-[#BFA9A6] w-56">
-          <div class="w-full h-36 bg-[#FEF2F1] border border-[#4A3533] rounded-lg overflow-hidden flex items-center justify-center">
-            ${art ? `<img src="${art}" class="w-full h-full object-contain">` : `<span class="text-xs text-[#987470]">尚未上傳插畫</span>`}
-          </div>
-          <div class="flex gap-2 w-full">
-            <label class="flex-1 px-action bg-[#FEF2F1] text-center py-1.5 text-xs font-bold cursor-pointer">
-              <span>+ 上傳畫作</span>
-              <input type="file" accept="image/*" onchange="handleFrameUpload(event)" class="hidden">
-            </label>
-            ${art ? `<button onclick="clearFrameArt()" class="px-action bg-red-500 text-white px-2.5 py-1.5 text-xs font-bold">清除</button>` : ''}
-          </div>
-        </div>
-      `;
-    }
-    function handleFrameUpload(e) {
-      const f = e.target.files[0];
-      if (!f) return;
-      readAndCompressImage(f, 380, (url) => {
-        state.frameArts[activeFrameIndex] = url;
-        saveState();
-        renderFramesUI();
-      });
-    }
-    function clearFrameArt() {
-      state.frameArts[activeFrameIndex] = '';
-      saveState();
-      renderFramesUI();
-    }
+    function refillChocos() { state.eatenChocos = []; saveState(); renderChocoGrid(); }
 
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.download = 'OC_Room_Backup.json';
+      a.download = 'pixel-oc-room-backup.json';
       a.href = URL.createObjectURL(blob);
       a.click();
     }
     function importBackupJSON(e) {
-      const f = e.target.files[0];
+      const f = e.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = (ev) => {
         try {
           state = { ...defaultState, ...JSON.parse(ev.target.result) };
           saveState();
-          renderCharFormUI();
+          openCharModal();
         } catch (err) {}
       };
       r.readAsText(f);
     }
 
     /* ==========================================================================
-       12. 三天空主題 4K 音樂節奏小遊戲
+       12. 星穹音律 4K 音樂節奏小遊戲
        ========================================================================== */
-    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v13';
-
-    let rgRecords = loadRgRecords();
-    function loadRgRecords() {
-      try {
-        const raw = window.localStorage ? window.localStorage.getItem(RG_STORAGE_KEY) : null;
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return {
-        0: { best: 0, rank: '' },
-        1: { best: 0, rank: '' },
-        2: { best: 0, rank: '' }
-      };
-    }
-    function saveRgRecords() {
-      try {
-        if (window.localStorage) window.localStorage.setItem(RG_STORAGE_KEY, JSON.stringify(rgRecords));
-      } catch (e) {}
-    }
+    const RG_STORAGE_KEY = 'pixel_iso_rhythm_scores_v1';
+    const rgCanvas = document.getElementById('rhythm-canvas');
+    const rgCtx = rgCanvas.getContext('2d');
 
     const rgState = {
       open: false,
       inPlay: false,
-      songId: 0,
-      playing: false,
+      running: false,
       paused: false,
-      songTime: 0,
-      totalDuration: 60,
-      lastStepPlayed: -1,
-      lastTs: 0,
+      lobbySongId: 0,
+      rafId: null,
+      songId: 0,
+      songStartTime: 0,
+      pausedAccum: 0,
+      pauseStart: 0,
+      songDuration: 30,
+      notes: [],
+      particles: [],
       score: 0,
       combo: 0,
+      maxCombo: 0,
       perf: 0,
       great: 0,
       miss: 0,
-      notes: [],
+      lastJudge: null,
       laneFlash: [0, 0, 0, 0],
-      judgements: [],
-      particles: [],
-      bgTick: 0
+      keyDown: [false, false, false, false],
+      bestScores: loadRgScores(),
+      audioCtx: null
     };
 
-    function openRhythmGame(initialSkyId = 0) {
-      markUserActivity();
-      rgState.open = true;
-      rgState.inPlay = false;
-      rgState.playing = false;
-      rgState.paused = false;
-      rgState.songId = initialSkyId % 3;
-      const modal = document.getElementById('modal-rhythm');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      showRhythmLobby();
+    const RG_THEMES = {
+      twilight: { bgTop: '#241838', bgMid: '#6E4566', bgBot: '#E8A598', laneBg: 'rgba(36, 22, 21, 0.62)', judgeLine: '#F7D275', notes: ['#F29EB0', '#F7D275', '#C6B8F2', '#FEF2F1'] },
+      starry:   { bgTop: '#120E24', bgMid: '#261D47', bgBot: '#4E3B75', laneBg: 'rgba(18, 14, 36, 0.72)', judgeLine: '#FEF2F1', notes: ['#9FD4FF', '#F7D275', '#D6B4F7', '#F29EB0'] },
+      daylight: { bgTop: '#569CE8', bgMid: '#9FD0FA', bgBot: '#FFF5EB', laneBg: 'rgba(54, 72, 102, 0.45)', judgeLine: '#F7D275', notes: ['#FF9EB5', '#FFD166', '#72DDF7', '#FFFFFF'] }
+    };
+
+    function loadRgScores() {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(RG_STORAGE_KEY) : null;
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
     }
 
-    function showRhythmLobby() {
-      rgState.inPlay = false;
-      rgState.playing = false;
-      rgState.paused = false;
-      document.getElementById('rg-lobby-view').classList.remove('hidden');
-      document.getElementById('rg-lobby-view').classList.add('flex');
-      document.getElementById('rg-play-view').classList.add('hidden');
-      document.getElementById('rg-play-view').classList.remove('flex');
-      updateDiscLobbyInfo();
-      startLobbyPreviewPlayer(rgState.songId);
+    function saveRgScores() {
+      try {
+        if (window.localStorage) window.localStorage.setItem(RG_STORAGE_KEY, JSON.stringify(rgState.bestScores));
+      } catch (e) {}
     }
 
-    function prevLobbySong() {
-      rgState.songId = (rgState.songId + SKY_SONGS_FULL.length - 1) % SKY_SONGS_FULL.length;
-      state.skyMode = rgState.songId;
-      saveState();
-      updateDiscLobbyInfo();
-      startLobbyPreviewPlayer(rgState.songId);
-    }
-
-    function nextLobbySong() {
-      rgState.songId = (rgState.songId + 1) % SKY_SONGS_FULL.length;
-      state.skyMode = rgState.songId;
-      saveState();
-      updateDiscLobbyInfo();
-      startLobbyPreviewPlayer(rgState.songId);
-    }
-
-    function updateDiscLobbyInfo() {
-      const s = SKY_SONGS_FULL[rgState.songId];
-      const rec = rgRecords[s.id] || { best: 0, rank: '' };
-      document.getElementById('rg-disc-genre').textContent = s.genre;
-      document.getElementById('rg-disc-title').textContent = s.name;
-      document.getElementById('rg-disc-sub').textContent = s.sub;
-      document.getElementById('rg-disc-score').textContent = String(rec.best).padStart(6, '0');
-      document.getElementById('rg-disc-rank').textContent = rec.rank ? `RANK ${rec.rank}` : 'RANK -';
-
-      const dotsEl = document.getElementById('rg-disc-dots');
-      dotsEl.innerHTML = SKY_SONGS_FULL.map((songItem, idx) =>
-        `<span class="w-2.5 h-2.5 rounded-full transition ${idx === rgState.songId ? 'bg-[#F7D275] scale-125' : 'bg-white/25'}"></span>`
-      ).join('');
+    function computeRgRank(score, perfect, great, miss, total) {
+      if (total <= 0) return '-';
+      if (miss === 0 && great === 0) return 'AP';
+      if (miss === 0) return 'FC';
+      const acc = (perfect + great * 0.65) / total;
+      if (acc >= 0.92) return 'S';
+      if (acc >= 0.80) return 'A';
+      if (acc >= 0.65) return 'B';
+      return 'C';
     }
 
     function renderDiscSkyPreview() {
-      const dc = document.getElementById('disc-sky-canvas');
-      if (!dc) return;
-      const dctx = dc.getContext('2d');
-      dctx.imageSmoothingEnabled = false;
-      const w = dc.width;
-      const h = dc.height;
-      const song = SKY_SONGS_FULL[rgState.songId];
-      const sky = skyThemes[song.id % 3];
+      const c = document.getElementById('disc-sky-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const id = rgState.lobbySongId % 3;
+      const sky = skyThemes[id];
+      const w = c.width, h = c.height;
 
-      for (let y = 0; y < h; y += 2) {
-        for (let x = 0; x < w; x += 2) {
-          let col = sky.mid;
-          if (y < h * 0.36) col = sky.top;
-          else if (y > h * 0.68) col = sky.bot;
+      ctx.fillStyle = sky.top; ctx.fillRect(0, 0, w, Math.floor(h * 0.42));
+      ctx.fillStyle = sky.mid; ctx.fillRect(0, Math.floor(h * 0.42), w, Math.floor(h * 0.30));
+      ctx.fillStyle = sky.bot; ctx.fillRect(0, Math.floor(h * 0.72), w, Math.ceil(h * 0.28));
 
-          if (song.theme === 'daylight') {
-            const cx1 = ((rgState.bgTick * 0.35) % (w + 28)) - 14;
-            if (Math.hypot((x - cx1) / 14, (y - h * 0.42) / 6) <= 1) col = '#FFF9F8';
-          } else {
-            if (((x * 13 + y * 7) % 88 === 0) && y < h * 0.64) {
-              col = ((rgState.bgTick + x) % 30 < 18) ? '#F7D275' : '#FFF9F8';
-            }
-          }
-          dctx.fillStyle = col;
-          dctx.fillRect(x, y, 2, 2);
+      if (id === 2) {
+        const cx = ((animTick * 0.28) % (w + 30)) - 15;
+        ctx.fillStyle = '#FFF9F8';
+        ctx.fillRect(Math.round(cx), 18, 22, 8);
+        ctx.fillRect(Math.round(cx + 4), 14, 14, 4);
+      } else {
+        for (let i = 0; i < 10; i++) {
+          const sx = (i * 23 + 9) % w;
+          const sy = (i * 19 + 8) % 52;
+          const tw = ((animTick + i * 9) % 30) < 20;
+          ctx.fillStyle = tw ? '#F7D275' : '#FFF9F8';
+          ctx.fillRect(sx, sy, 3, 3);
         }
       }
     }
 
-    let discTouchStartX = 0;
+    function renderRhythmLobby() {
+      const song = SKY_SONGS_FULL[rgState.lobbySongId];
+      const rec = rgState.bestScores[song.id] || { score: 0, rank: '-' };
+
+      document.getElementById('rg-disc-genre').textContent = song.genre;
+      document.getElementById('rg-disc-title').textContent = song.name;
+      document.getElementById('rg-disc-sub').textContent = song.sub;
+      document.getElementById('rg-disc-score').textContent = String(rec.score).padStart(6, '0');
+      document.getElementById('rg-disc-rank').textContent = `RANK ${rec.rank}`;
+
+      document.getElementById('rg-disc-dots').innerHTML = SKY_SONGS_FULL.map(s =>
+        `<span class="h-2 rounded-full transition-all ${s.id === rgState.lobbySongId ? 'w-6 bg-[#F7D275]' : 'w-2 bg-white/30'}"></span>`
+      ).join('');
+      renderDiscSkyPreview();
+    }
+
+    function prevLobbySong() {
+      rgState.lobbySongId = (rgState.lobbySongId + 2) % 3;
+      renderRhythmLobby();
+      startLobbyPreviewPlayer(rgState.lobbySongId);
+    }
+
+    function nextLobbySong() {
+      rgState.lobbySongId = (rgState.lobbySongId + 1) % 3;
+      renderRhythmLobby();
+      startLobbyPreviewPlayer(rgState.lobbySongId);
+    }
+
+    let swipeStartX = 0;
     const discArea = document.getElementById('rg-disc-swipe-area');
-    if (discArea) {
-      discArea.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) discTouchStartX = e.touches[0].clientX;
-      }, { passive: true });
-      discArea.addEventListener('touchend', (e) => {
-        if (!discTouchStartX) return;
-        const endX = e.changedTouches[0].clientX;
-        const diff = endX - discTouchStartX;
-        discTouchStartX = 0;
-        if (Math.abs(diff) > 36) {
-          if (diff < 0) nextLobbySong();
-          else prevLobbySong();
-        }
-      }, { passive: true });
+    discArea.addEventListener('pointerdown', (e) => { swipeStartX = e.clientX; });
+    discArea.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - swipeStartX;
+      if (Math.abs(dx) > 45) {
+        if (dx < 0) nextLobbySong();
+        else prevLobbySong();
+      }
+    });
+
+    function openRhythmGame() {
+      stopBgmTimer();
+      rgState.open = true;
+      rgState.inPlay = false;
+      rgState.lobbySongId = (state.skyMode || 0) % 3;
+
+      const modal = document.getElementById('modal-rhythm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('rg-lobby-view').classList.remove('hidden');
+      document.getElementById('rg-lobby-view').classList.add('flex');
+      document.getElementById('rg-play-view').classList.add('hidden');
+      document.getElementById('rg-play-view').classList.remove('flex');
+
+      renderRhythmLobby();
+      startLobbyPreviewPlayer(rgState.lobbySongId);
     }
 
     function enterRhythmPlay() {
       stopLobbyPreviewPlayer();
-      stopBgmTimer();
       rgState.inPlay = true;
+      rgState.songId = rgState.lobbySongId;
       document.getElementById('rg-lobby-view').classList.add('hidden');
       document.getElementById('rg-lobby-view').classList.remove('flex');
       document.getElementById('rg-play-view').classList.remove('hidden');
       document.getElementById('rg-play-view').classList.add('flex');
+
+      resizeRhythmCanvas();
       startRhythmSong();
-      requestAnimationFrame(rhythmRenderLoop);
     }
 
     function backToRhythmLobby() {
-      showRhythmLobby();
+      rgState.running = false;
+      rgState.paused = false;
+      rgState.inPlay = false;
+      if (rgState.rafId) { cancelAnimationFrame(rgState.rafId); rgState.rafId = null; }
+
+      document.getElementById('rg-pause-mask').classList.add('hidden');
+      document.getElementById('rg-pause-mask').classList.remove('flex');
+      document.getElementById('rg-result-mask').classList.add('hidden');
+      document.getElementById('rg-result-mask').classList.remove('flex');
+
+      document.getElementById('rg-play-view').classList.add('hidden');
+      document.getElementById('rg-play-view').classList.remove('flex');
+      document.getElementById('rg-lobby-view').classList.remove('hidden');
+      document.getElementById('rg-lobby-view').classList.add('flex');
+
+      renderRhythmLobby();
+      startLobbyPreviewPlayer(rgState.lobbySongId);
     }
 
     function closeRhythmGame() {
       stopLobbyPreviewPlayer();
       rgState.open = false;
       rgState.inPlay = false;
-      rgState.playing = false;
+      rgState.running = false;
       rgState.paused = false;
+      if (rgState.rafId) { cancelAnimationFrame(rgState.rafId); rgState.rafId = null; }
       const modal = document.getElementById('modal-rhythm');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.getElementById('rg-pause-mask').classList.add('hidden');
+      document.getElementById('rg-result-mask').classList.add('hidden');
       if (roomAudio.bgmEnabled) restartBgmTimer();
     }
 
-    function prepareRhythmSong(id) {
-      const song = SKY_SONGS_FULL[id];
+    function resizeRhythmCanvas() {
+      const parent = rgCanvas.parentElement;
+      if (!parent) return;
+      rgCanvas.width = parent.clientWidth || window.innerWidth;
+      rgCanvas.height = parent.clientHeight || window.innerHeight - 60;
+    }
+
+    function playRgNoteSfx(noteObj, volScale = 1.0) {
+      if (!noteObj) return;
+      try {
+        const ctx = ensureRoomAudioCtx();
+        const dur = noteObj.dur || 1.0;
+        const v = (roomAudio.bgmVol || 0.55) * volScale;
+        if (noteObj.bassFreq > 0) playSoftPianoVoice(ctx, noteObj.bassFreq, dur * 1.4, v, 'bass');
+        if (noteObj.padFreq > 0) playSoftPianoVoice(ctx, noteObj.padFreq, dur * 1.2, v, 'pad');
+        if (noteObj.leadFreq > 0) playSoftPianoVoice(ctx, noteObj.leadFreq, dur * 1.15, v, 'lead');
+      } catch (e) {}
+    }
+
+    function generateRgChart(songId) {
+      const song = SKY_SONGS_FULL[songId % 3];
       const stepSec = song.stepMs / 1000;
-      rgState.playing = false;
-      rgState.paused = false;
-      rgState.songTime = -1.5;
-      rgState.lastStepPlayed = -1;
+      const startLead = 1.65;
+      const notes = [];
+      let t = startLead;
+
+      for (let i = 0; i < song.steps.length; i++) {
+        const [bassFreq, padFreq, leadFreq, dur, lane, isDual] = song.steps[i];
+        notes.push({ time: t, lane, bassFreq, padFreq, leadFreq, dur, hit: false, missed: false });
+        if (isDual) {
+          notes.push({ time: t, lane: (lane + 2) % 4, bassFreq: 0, padFreq: 0, leadFreq: leadFreq * 0.5, dur: dur * 0.7, hit: false, missed: false });
+        }
+        t += stepSec;
+      }
+      return { notes, totalDuration: t + 1.4 };
+    }
+
+    function startRhythmSong() {
+      const chart = generateRgChart(rgState.songId);
+      rgState.notes = chart.notes;
+      rgState.songDuration = chart.totalDuration;
+      rgState.particles = [];
       rgState.score = 0;
       rgState.combo = 0;
+      rgState.maxCombo = 0;
       rgState.perf = 0;
       rgState.great = 0;
       rgState.miss = 0;
-      rgState.judgements = [];
-      rgState.particles = [];
-      rgState.notes = [];
+      rgState.lastJudge = null;
+      rgState.laneFlash = [0, 0, 0, 0];
+      rgState.paused = false;
+      rgState.pausedAccum = 0;
+      rgState.running = true;
+      rgState.songStartTime = performance.now();
 
-      const repeats = 3;
-      const totalSteps = song.steps.length * repeats;
-      for (let idx = 0; idx < totalSteps; idx++) {
-        const st = song.steps[idx % song.steps.length];
-        const [, , leadFreq, , lane, isDouble] = st;
-        if (leadFreq > 0) {
-          const t = idx * stepSec;
-          if (isDouble) {
-            const laneB = (lane + 2) % 4;
-            rgState.notes.push({ lane, freq: leadFreq, isDouble: true, time: t, hit: false, missed: false });
-            rgState.notes.push({ lane: laneB, freq: leadFreq * 1.25, isDouble: true, time: t, hit: false, missed: false });
-          } else {
-            rgState.notes.push({ lane, freq: leadFreq, isDouble: false, time: t, hit: false, missed: false });
-          }
-        }
-      }
-
-      rgState.totalDuration = totalSteps * stepSec + 1.2;
+      ensureRoomAudioCtx();
       document.getElementById('rg-pause-mask').classList.add('hidden');
       document.getElementById('rg-pause-mask').classList.remove('flex');
       document.getElementById('rg-result-mask').classList.add('hidden');
       document.getElementById('rg-result-mask').classList.remove('flex');
-      document.getElementById('rg-btn-pause').textContent = '暫停';
-      updateRgHud();
-    }
+      updateRgHud(rgState.songDuration);
 
-    function startRhythmSong() {
-      prepareRhythmSong(rgState.songId);
-      rgState.playing = true;
-      rgState.lastTs = performance.now();
+      if (rgState.rafId) cancelAnimationFrame(rgState.rafId);
+      rgState.rafId = requestAnimationFrame(renderRhythmLoop);
     }
 
     function toggleRhythmPause() {
-      if (!rgState.playing) return;
+      if (!rgState.running) return;
       rgState.paused = !rgState.paused;
       const mask = document.getElementById('rg-pause-mask');
       if (rgState.paused) {
-        mask.classList.remove('hidden');
-        mask.classList.add('flex');
-        document.getElementById('rg-btn-pause').textContent = '繼續';
+        rgState.pauseStart = performance.now();
+        mask.classList.remove('hidden'); mask.classList.add('flex');
       } else {
-        mask.classList.add('hidden');
-        mask.classList.remove('flex');
-        document.getElementById('rg-btn-pause').textContent = '暫停';
-        rgState.lastTs = performance.now();
+        rgState.pausedAccum += (performance.now() - rgState.pauseStart);
+        mask.classList.add('hidden'); mask.classList.remove('flex');
       }
     }
 
-    function updateRgHud() {
+    function updateRgHud(timeLeftSec) {
       document.getElementById('rg-combo').textContent = rgState.combo;
       document.getElementById('rg-score').textContent = String(rgState.score).padStart(6, '0');
-      const rem = Math.max(0, Math.ceil(rgState.totalDuration - Math.max(0, rgState.songTime)));
-      const mm = String(Math.floor(rem / 60)).padStart(2, '0');
-      const ss = String(rem % 60).padStart(2, '0');
-      const tEl = document.getElementById('rg-time-left');
-      if (tEl) tEl.textContent = `${mm}:${ss}`;
-    }
-
-    function triggerRgLane(lane) {
-      rgState.laneFlash[lane] = 1.0;
-      const song = SKY_SONGS_FULL[rgState.songId];
-      if (!rgState.playing || rgState.paused) {
-        const previewFreqs = [392.00, 440.00, 523.25, 659.25];
-        try {
-          playSoftPianoVoice(ensureRoomAudioCtx(), previewFreqs[lane], 0.65, 0.85, 'lead');
-        } catch (e) {}
-        return;
-      }
-
-      let target = null;
-      let minDiff = 999;
-      for (const n of rgState.notes) {
-        if (!n.hit && !n.missed && n.lane === lane) {
-          const diff = Math.abs(n.time - rgState.songTime);
-          if (diff < minDiff) {
-            minDiff = diff;
-            target = n;
-          }
-        }
-      }
-
-      if (target && minDiff <= 0.24) {
-        target.hit = true;
-        try {
-          playSoftPianoVoice(ensureRoomAudioCtx(), target.freq * 2, 0.5, 0.55, 'lead');
-        } catch (e) {}
-        rgState.combo++;
-        if (minDiff <= 0.11) {
-          rgState.perf++;
-          rgState.score += (target.isDouble ? 1500 : 1000) + rgState.combo * 15;
-          spawnRgJudge(lane, target.isDouble ? 'DOUBLE!' : 'PERFECT', '#F7D275');
-        } else {
-          rgState.great++;
-          rgState.score += (target.isDouble ? 900 : 600) + rgState.combo * 8;
-          spawnRgJudge(lane, 'GREAT', '#FEF2F1');
-        }
-        spawnRgHitParticles(lane, song.theme);
-        updateRgHud();
-      }
-    }
-
-    function spawnRgJudge(lane, text, color) {
-      rgState.judgements.push({ lane, text, color, life: 1.0 });
-    }
-
-    function spawnRgHitParticles(lane, theme) {
-      for (let i = 0; i < 8; i++) {
-        const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
-        const spd = 1.5 + Math.random() * 2.5;
-        rgState.particles.push({
-          lane,
-          dx: 0,
-          dy: 0,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 1.2,
-          life: 1.0,
-          col: theme === 'daylight' ? '#FFFFFF' : (theme === 'starry' ? '#F7D275' : '#F29EB0')
-        });
-      }
+      const sec = Math.max(0, Math.ceil(timeLeftSec));
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      document.getElementById('rg-time-left').textContent = `${mm}:${ss}`;
     }
 
     function finishRhythmSong() {
-      rgState.playing = false;
+      rgState.running = false;
       const total = rgState.notes.length;
-      let rank = '';
-      if (rgState.perf === total && rgState.miss === 0) rank = 'AP';
-      else if (rgState.miss === 0) rank = 'FC';
+      const rank = computeRgRank(rgState.score, rgState.perf, rgState.great, rgState.miss, total);
+      const song = SKY_SONGS_FULL[rgState.songId];
+      const prev = rgState.bestScores[rgState.songId] || { score: 0, rank: '-' };
+      const isNewBest = rgState.score > prev.score;
 
-      const prev = rgRecords[rgState.songId] || { best: 0, rank: '' };
-      const isNewBest = rgState.score > prev.best;
-      const bestScore = Math.max(prev.best, rgState.score);
-      const rankWeight = { '': 0, 'FC': 1, 'AP': 2 };
-      const bestRank = rankWeight[rank] >= rankWeight[prev.rank] ? rank : prev.rank;
-
-      rgRecords[rgState.songId] = { best: bestScore, rank: bestRank };
-      saveRgRecords();
-
-      const badgeEl = document.getElementById('rg-res-badge');
-      if (rank === 'AP') {
-        badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#4A3533] bg-[#F7D275] text-[#4A3533] text-xs font-black';
-        badgeEl.textContent = 'ALL PERFECT';
-      } else if (rank === 'FC') {
-        badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#4A3533] bg-[#E2E8F0] text-[#4A3533] text-xs font-black';
-        badgeEl.textContent = 'FULL COMBO';
-      } else {
-        badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#BFA9A6] bg-[#FEF2F1] text-[#6D4E4B] text-xs font-bold';
-        badgeEl.textContent = 'FINISHED';
+      if (isNewBest) {
+        rgState.bestScores[rgState.songId] = { score: rgState.score, rank };
+        saveRgScores();
       }
 
-      document.getElementById('rg-res-title').textContent = SKY_SONGS_FULL[rgState.songId].name;
+      const badge = document.getElementById('rg-res-badge');
+      badge.textContent = rank === 'AP' ? 'ALL PERFECT' : (rank === 'FC' ? 'FULL COMBO' : `RANK ${rank}`);
+      badge.className = `inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#4A3533] text-xs font-black ${rank === 'AP' ? 'bg-[#F7D275] text-[#4A3533]' : (rank === 'FC' ? 'bg-[#D8E6F2] text-[#4A3533]' : 'bg-[#EBC8C4] text-[#4A3533]')}`;
+
+      document.getElementById('rg-res-title').textContent = `${song.name} ・ 演奏完成`;
       document.getElementById('rg-res-score').textContent = String(rgState.score).padStart(6, '0');
       document.getElementById('rg-res-newbest').classList.toggle('hidden', !isNewBest);
       document.getElementById('rg-res-perf').textContent = rgState.perf;
       document.getElementById('rg-res-great').textContent = rgState.great;
       document.getElementById('rg-res-miss').textContent = rgState.miss;
 
-      const resMask = document.getElementById('rg-result-mask');
-      resMask.classList.remove('hidden');
-      resMask.classList.add('flex');
+      const rm = document.getElementById('rg-result-mask');
+      rm.classList.remove('hidden'); rm.classList.add('flex');
     }
 
-    function drawCloudShape(ctx, cx, cy, r, fill, stroke) {
-      ctx.save();
-      ctx.fillStyle = fill;
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(cx - r * 0.55, cy + r * 0.1, r * 0.48, 0, Math.PI * 2);
-      ctx.arc(cx, cy - r * 0.18, r * 0.62, 0, Math.PI * 2);
-      ctx.arc(cx + r * 0.55, cy + r * 0.1, r * 0.48, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
+    function hitRgLane(lane) {
+      if (!rgState.running || rgState.paused) return;
+      rgState.laneFlash[lane] = 1.0;
+      const nowSec = (performance.now() - rgState.songStartTime - rgState.pausedAccum) / 1000;
 
-    function drawStarShape(ctx, cx, cy, outerR, innerR, fill, stroke) {
-      ctx.save();
-      ctx.fillStyle = fill;
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const rad = (i * Math.PI) / 5 - Math.PI / 2;
-        const r = i % 2 === 0 ? outerR : innerR;
-        const x = cx + Math.cos(rad) * r;
-        const y = cy + Math.sin(rad) * r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawHeartShape(ctx, cx, cy, sz, fill, stroke) {
-      ctx.save();
-      ctx.fillStyle = fill;
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + sz * 0.65);
-      ctx.bezierCurveTo(cx - sz * 1.1, cy - sz * 0.1, cx - sz * 0.55, cy - sz * 0.85, cx, cy - sz * 0.25);
-      ctx.bezierCurveTo(cx + sz * 0.55, cy - sz * 0.85, cx + sz * 1.1, cy - sz * 0.1, cx, cy + sz * 0.65);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function rhythmRenderLoop(now) {
-      if (!rgState.open || !rgState.inPlay) return;
-      rgState.bgTick++;
-
-      const canvas = document.getElementById('rhythm-canvas');
-      const rect = canvas.getBoundingClientRect();
-      if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
-        canvas.width = Math.round(rect.width);
-        canvas.height = Math.round(rect.height);
-      }
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-      const song = SKY_SONGS_FULL[rgState.songId];
-      const theme = song.theme;
-
-      if (rgState.playing && !rgState.paused) {
-        const dt = Math.min(0.05, (now - rgState.lastTs) / 1000);
-        rgState.lastTs = now;
-        rgState.songTime += dt;
-
-        const stepSec = song.stepMs / 1000;
-        const curStep = Math.floor(rgState.songTime / stepSec);
-        const totalSteps = song.steps.length * 3;
-        if (curStep >= 0 && curStep !== rgState.lastStepPlayed && curStep < totalSteps) {
-          rgState.lastStepPlayed = curStep;
-          playSongStepData(song, curStep, 0.95);
-          updateRgHud();
-        }
-
-        for (const n of rgState.notes) {
-          if (!n.hit && !n.missed && rgState.songTime - n.time > 0.24) {
-            n.missed = true;
-            rgState.miss++;
-            rgState.combo = 0;
-            spawnRgJudge(n.lane, 'MISS', '#BFA9A6');
-            updateRgHud();
-          }
-        }
-
-        if (rgState.songTime > rgState.totalDuration) {
-          finishRhythmSong();
-        }
-      } else {
-        rgState.lastTs = now;
+      let best = null;
+      let bestDiff = 999;
+      for (let i = 0; i < rgState.notes.length; i++) {
+        const n = rgState.notes[i];
+        if (n.lane !== lane || n.hit || n.missed) continue;
+        const diff = Math.abs(n.time - nowSec);
+        if (diff < bestDiff) { bestDiff = diff; best = n; }
       }
 
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      if (theme === 'daylight') {
-        grad.addColorStop(0, '#5AA9E6');
-        grad.addColorStop(0.6, '#A3D5FF');
-        grad.addColorStop(1, '#FFF8F0');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 5; i++) {
-          const cx = ((rgState.bgTick * (0.4 + i * 0.12) + i * 140) % (W + 160)) - 80;
-          const cy = 60 + i * 75;
-          drawCloudShape(ctx, cx, cy, 26 + (i % 3) * 8, 'rgba(255,255,255,0.72)', 'rgba(255,255,255,0.25)');
-        }
-      } else if (theme === 'starry') {
-        grad.addColorStop(0, '#141129');
-        grad.addColorStop(0.55, '#2A2250');
-        grad.addColorStop(1, '#4C3D7A');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 36; i++) {
-          const sx = (i * 97) % W;
-          const sy = (i * 53) % (H - 120);
-          const alpha = 0.35 + 0.65 * Math.abs(Math.sin(rgState.bgTick * 0.04 + i));
-          ctx.fillStyle = i % 3 === 0 ? `rgba(247,210,117,${alpha})` : `rgba(255,255,255,${alpha})`;
-          ctx.fillRect(sx, sy, 3, 3);
-        }
-        const mCycle = rgState.bgTick % 120;
-        if (mCycle < 55) {
-          const mx = W * 0.88 - mCycle * (W * 0.014);
-          const my = 40 + mCycle * 5.5;
-          ctx.strokeStyle = 'rgba(247,210,117,0.85)';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(mx, my);
-          ctx.lineTo(mx + 42, my - 24);
-          ctx.stroke();
-        }
-      } else {
-        grad.addColorStop(0, '#3D315B');
-        grad.addColorStop(0.5, '#9E6B8B');
-        grad.addColorStop(1, '#F5B89E');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 20; i++) {
-          const sx = (i * 83) % W;
-          const sy = (i * 41) % (H * 0.55);
-          ctx.fillStyle = 'rgba(255,249,248,0.6)';
-          ctx.fillRect(sx, sy, 2.5, 2.5);
-        }
-      }
+      const w = rgCanvas.width;
+      const h = rgCanvas.height;
+      const trackW = Math.min(w * 0.92, 460);
+      const trackX = (w - trackW) * 0.5;
+      const laneW = trackW / 4;
+      const judgeY = h * 0.80;
+      const cx = trackX + laneW * lane + laneW * 0.5;
 
-      const padX = Math.max(16, W * 0.06);
-      const laneW = (W - padX * 2) / 4;
-      const hitY = H - 86;
-      const fallSpeed = Math.max(320, H * 0.68);
-
-      for (let i = 0; i < 4; i++) {
-        const lx = padX + i * laneW;
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)';
-        ctx.fillRect(lx, 0, laneW, H);
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(lx, 0, laneW, H);
-
-        if (rgState.laneFlash[i] > 0) {
-          ctx.fillStyle = `rgba(255, 248, 220, ${rgState.laneFlash[i] * 0.35})`;
-          ctx.fillRect(lx, 0, laneW, H);
-          rgState.laneFlash[i] = Math.max(0, rgState.laneFlash[i] - 0.08);
-        }
-      }
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(padX, hitY);
-      ctx.lineTo(W - padX, hitY);
-      ctx.stroke();
-
-      for (const n of rgState.notes) {
-        if (n.hit || n.missed) continue;
-        const dt = n.time - rgState.songTime;
-        const ny = hitY - dt * fallSpeed;
-        if (ny < -50 || ny > H + 40) continue;
-        const cx = padX + (n.lane + 0.5) * laneW;
-
-        if (theme === 'daylight') {
-          drawCloudShape(ctx, cx, ny, 20, '#FFFFFF', '#4A90E2');
-        } else if (theme === 'starry') {
-          const tailGrad = ctx.createLinearGradient(cx, ny, cx, ny - 46);
-          tailGrad.addColorStop(0, 'rgba(247,210,117,0.85)');
-          tailGrad.addColorStop(1, 'rgba(247,210,117,0)');
-          ctx.fillStyle = tailGrad;
-          ctx.fillRect(cx - 5, ny - 46, 10, 46);
-          drawStarShape(ctx, cx, ny, 16, 7, '#F7D275', '#FFF9F8');
+      if (best && bestDiff <= 0.165) {
+        best.hit = true;
+        playRgNoteSfx(best, 1.15);
+        const isPerf = bestDiff <= 0.08;
+        if (isPerf) {
+          rgState.perf++;
+          rgState.combo++;
+          rgState.score += 300 + Math.min(200, rgState.combo * 5);
+          rgState.lastJudge = { text: 'PERFECT', color: '#F7D275', life: 1.0 };
         } else {
-          drawHeartShape(ctx, cx, ny, 18, '#F29EB0', '#FFF9F8');
+          rgState.great++;
+          rgState.combo++;
+          rgState.score += 180 + Math.min(120, rgState.combo * 3);
+          rgState.lastJudge = { text: 'GREAT', color: '#EBC8C4', life: 1.0 };
+        }
+        rgState.maxCombo = Math.max(rgState.maxCombo, rgState.combo);
+        for (let k = 0; k < 8; k++) {
+          const ang = (k / 8) * Math.PI * 2;
+          rgState.particles.push({
+            x: cx, y: judgeY,
+            vx: Math.cos(ang) * (2.2 + Math.random() * 2),
+            vy: Math.sin(ang) * (2.2 + Math.random() * 2) - 1,
+            col: isPerf ? '#F7D275' : '#FFF9F8',
+            life: 1.0
+          });
         }
       }
-
-      const keyLabels = ['D', 'F', 'J', 'K'];
-      for (let i = 0; i < 4; i++) {
-        const cx = padX + (i + 0.5) * laneW;
-        const pressOffset = rgState.laneFlash[i] > 0.2 ? 4 : 0;
-        if (theme === 'daylight') {
-          drawCloudShape(ctx, cx, hitY + pressOffset, 24, '#FFFFFF', '#3B82F6');
-        } else if (theme === 'starry') {
-          drawStarShape(ctx, cx, hitY + pressOffset, 21, 9, '#F7D275', '#4A3533');
-        } else {
-          drawHeartShape(ctx, cx, hitY + pressOffset, 22, '#FEF2F1', '#6D4E4B');
-        }
-        ctx.fillStyle = '#4A3533';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(keyLabels[i], cx, hitY + 38);
-      }
-
-      for (let i = rgState.particles.length - 1; i >= 0; i--) {
-        const pt = rgState.particles[i];
-        pt.dx += pt.vx;
-        pt.dy += pt.vy;
-        pt.life -= 0.05;
-        if (pt.life <= 0) { rgState.particles.splice(i, 1); continue; }
-        const cx = padX + (pt.lane + 0.5) * laneW + pt.dx;
-        ctx.fillStyle = pt.col;
-        ctx.globalAlpha = pt.life;
-        ctx.fillRect(cx - 2.5, hitY + pt.dy - 2.5, 5, 5);
-        ctx.globalAlpha = 1;
-      }
-
-      for (let i = rgState.judgements.length - 1; i >= 0; i--) {
-        const jd = rgState.judgements[i];
-        jd.life -= 0.04;
-        if (jd.life <= 0) { rgState.judgements.splice(i, 1); continue; }
-        const cx = padX + (jd.lane + 0.5) * laneW;
-        ctx.save();
-        ctx.globalAlpha = jd.life;
-        ctx.fillStyle = jd.color;
-        ctx.font = '900 13px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(jd.text, cx, hitY - 34 - (1 - jd.life) * 18);
-        ctx.restore();
-      }
-
-      requestAnimationFrame(rhythmRenderLoop);
     }
 
-    document.getElementById('rhythm-canvas').addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      const canvas = e.currentTarget;
-      const rect = canvas.getBoundingClientRect();
+    rgCanvas.addEventListener('pointerdown', (e) => {
+      if (!rgState.running || rgState.paused) return;
+      const rect = rgCanvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
-      const padX = Math.max(16, rect.width * 0.06);
-      const laneW = (rect.width - padX * 2) / 4;
-      const lane = Math.floor((x - padX) / laneW);
-      if (lane >= 0 && lane < 4) triggerRgLane(lane);
+      const w = rgCanvas.width;
+      const trackW = Math.min(w * 0.92, 460);
+      const trackX = (w - trackW) * 0.5;
+      const laneW = trackW / 4;
+      const lane = Math.floor((x - trackX) / laneW);
+      if (lane >= 0 && lane < 4) hitRgLane(lane);
     });
 
     window.addEventListener('keydown', (e) => {
       if (!rgState.open || !rgState.inPlay) return;
-      const map = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
-      if (map[e.code] !== undefined && !e.repeat) {
-        triggerRgLane(map[e.code]);
+      const map = { d: 0, f: 1, j: 2, k: 3, D: 0, F: 1, J: 2, K: 3 };
+      if (map[e.key] !== undefined && !rgState.keyDown[map[e.key]]) {
+        rgState.keyDown[map[e.key]] = true;
+        hitRgLane(map[e.key]);
       }
+      if (e.key === 'Escape') toggleRhythmPause();
+    });
+    window.addEventListener('keyup', (e) => {
+      const map = { d: 0, f: 1, j: 2, k: 3, D: 0, F: 1, J: 2, K: 3 };
+      if (map[e.key] !== undefined) rgState.keyDown[map[e.key]] = false;
     });
 
-    window.addEventListener('resize', fitViewToScreen);
+    function renderRhythmLoop() {
+      if (!rgState.open || !rgState.inPlay) return;
+      const w = rgCanvas.width;
+      const h = rgCanvas.height;
+      const song = SKY_SONGS_FULL[rgState.songId];
+      const theme = RG_THEMES[song.theme];
+
+      const grad = rgCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, theme.bgTop);
+      grad.addColorStop(0.55, theme.bgMid);
+      grad.addColorStop(1, theme.bgBot);
+      rgCtx.fillStyle = grad;
+      rgCtx.fillRect(0, 0, w, h);
+
+      const nowSec = rgState.running
+        ? ((rgState.paused ? rgState.pauseStart : performance.now()) - rgState.songStartTime - rgState.pausedAccum) / 1000
+        : 0;
+
+      const trackW = Math.min(w * 0.92, 460);
+      const trackX = (w - trackW) * 0.5;
+      const laneW = trackW / 4;
+      const judgeY = h * 0.80;
+      const approachSec = 1.45;
+
+      rgCtx.fillStyle = theme.laneBg;
+      rgCtx.fillRect(trackX, 0, trackW, h);
+
+      for (let i = 0; i < 4; i++) {
+        const lx = trackX + i * laneW;
+        if (rgState.laneFlash[i] > 0.01) {
+          rgCtx.fillStyle = `rgba(255, 249, 248, ${rgState.laneFlash[i] * 0.28})`;
+          rgCtx.fillRect(lx, 0, laneW, h);
+          rgState.laneFlash[i] *= 0.84;
+        }
+        rgCtx.strokeStyle = 'rgba(254, 242, 241, 0.25)';
+        rgCtx.lineWidth = 2;
+        rgCtx.beginPath();
+        rgCtx.moveTo(lx, 0);
+        rgCtx.lineTo(lx, h);
+        rgCtx.stroke();
+      }
+      rgCtx.beginPath();
+      rgCtx.moveTo(trackX + trackW, 0);
+      rgCtx.lineTo(trackX + trackW, h);
+      rgCtx.stroke();
+
+      rgCtx.fillStyle = theme.judgeLine;
+      rgCtx.fillRect(trackX, judgeY - 3, trackW, 6);
+      rgCtx.fillStyle = '#4A3533';
+      rgCtx.fillRect(trackX, judgeY + 3, trackW, 2);
+
+      const labels = ['D', 'F', 'J', 'K'];
+      rgCtx.font = 'bold 14px "Zen Maru Gothic", sans-serif';
+      rgCtx.textAlign = 'center';
+      for (let i = 0; i < 4; i++) {
+        const lx = trackX + i * laneW + laneW * 0.5;
+        rgCtx.fillStyle = 'rgba(254, 242, 241, 0.72)';
+        rgCtx.fillText(labels[i], lx, judgeY + 36);
+      }
+
+      if (rgState.running && !rgState.paused) {
+        for (let i = 0; i < rgState.notes.length; i++) {
+          const n = rgState.notes[i];
+          if (n.hit || n.missed) continue;
+          if (nowSec - n.time > 0.17) {
+            n.missed = true;
+            playRgNoteSfx(n, 0.35);
+            rgState.miss++;
+            rgState.combo = 0;
+            rgState.lastJudge = { text: 'MISS', color: '#BFA9A6', life: 0.9 };
+          }
+        }
+        updateRgHud(rgState.songDuration - nowSec);
+        if (nowSec >= rgState.songDuration) {
+          finishRhythmSong();
+        }
+      }
+
+      for (let i = 0; i < rgState.notes.length; i++) {
+        const n = rgState.notes[i];
+        if (n.hit || n.missed) continue;
+        const dt = n.time - nowSec;
+        if (dt > approachSec || dt < -0.22) continue;
+        const progress = 1 - dt / approachSec;
+        const ny = progress * judgeY;
+        const nx = trackX + n.lane * laneW + 8;
+        const nw = laneW - 16;
+        const nh = 16;
+
+        rgCtx.fillStyle = '#4A3533';
+        rgCtx.fillRect(nx - 2, ny - nh * 0.5 - 2, nw + 4, nh + 4);
+        rgCtx.fillStyle = theme.notes[n.lane];
+        rgCtx.fillRect(nx, ny - nh * 0.5, nw, nh);
+        rgCtx.fillStyle = 'rgba(255,255,255,0.65)';
+        rgCtx.fillRect(nx + 4, ny - nh * 0.5 + 2, nw - 8, 4);
+      }
+
+      for (let i = rgState.particles.length - 1; i >= 0; i--) {
+        const p = rgState.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.05;
+        if (p.life <= 0) { rgState.particles.splice(i, 1); continue; }
+        rgCtx.globalAlpha = p.life;
+        rgCtx.fillStyle = p.col;
+        rgCtx.fillRect(p.x - 4, p.y - 4, 8, 8);
+      }
+      rgCtx.globalAlpha = 1;
+
+      if (rgState.lastJudge && rgState.lastJudge.life > 0.02) {
+        rgCtx.globalAlpha = rgState.lastJudge.life;
+        rgCtx.font = '900 28px "Zen Maru Gothic", sans-serif';
+        rgCtx.fillStyle = '#4A3533';
+        rgCtx.fillText(rgState.lastJudge.text, w * 0.5 + 2, h * 0.42 + 2);
+        rgCtx.fillStyle = rgState.lastJudge.color;
+        rgCtx.fillText(rgState.lastJudge.text, w * 0.5, h * 0.42);
+        rgCtx.globalAlpha = 1;
+        rgState.lastJudge.life -= 0.04;
+      }
+
+      rgState.rafId = requestAnimationFrame(renderRhythmLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      fitViewToScreen();
+      if (rgState.open && rgState.inPlay) resizeRhythmCanvas();
+    });
     applyVisitorLocks();
     fitViewToScreen();
     renderLoop();
