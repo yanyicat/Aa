@@ -860,6 +860,8 @@
   </div>
 
   <script>
+
+
     /* ==========================================================================
        1. 2 倍超精細 2:1 等角點陣網格系統 (540×880 離屏畫布)
        ========================================================================== */
@@ -867,6 +869,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const IS_OWNER = urlParams.get('mode') === 'owner';
     // 部署時把「匯出快照」下載的 room-snapshot.json 內容貼到這裡，訪客就會看到你的最新房間
+const EMBEDDED_ROOM_SNAPSHOT = {
     {
   "avatar": {
     "customSpriteUrl": "",
@@ -1071,6 +1074,7 @@
     }
   ]
     }
+};
     const PIX_W = 540;
     const PIX_H = 880;
 
